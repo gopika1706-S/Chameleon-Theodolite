@@ -384,6 +384,27 @@ body {
   transform: translateY(1px);
 }
 
+.hud-btn-power {
+  border-color: rgba(56, 189, 248, 0.7);
+  color: #e0f2fe;
+}
+
+.hud-btn-power:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+}
+
+.hud-btn-power.active {
+  border-color: var(--accent-gold);
+  background: rgba(255, 209, 102, 0.24);
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.65);
+}
+
+.hud-btn-power:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 .hud-btn-sound {
   border-color: rgba(168, 85, 247, 0.72);
   color: #d8b4fe;

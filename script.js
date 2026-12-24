@@ -15,6 +15,12 @@
   const gameOverLevelEl = document.getElementById("gameover-level");
   const gameOverRetryBtn = document.getElementById("gameover-retry-btn");
   const gameOverHomeBtn = document.getElementById("gameover-home-btn");
+    const powerSlowBtn = document.getElementById("power-slow-btn");
+  const powerScanBtn = document.getElementById("power-scan-btn");
+  const powerShieldBtn = document.getElementById("power-shield-btn");
+  const slowUsesEl = document.getElementById("slow-uses");
+  const scanUsesEl = document.getElementById("scan-uses");
+  const shieldUsesEl = document.getElementById("shield-uses");
   const soundBtn = document.getElementById("sound-btn");
   const linkBtn = document.getElementById("link-btn");
   const shiftBtn = document.getElementById("shift-btn");
@@ -72,7 +78,7 @@
     hasShifted: false,
     hasAimed: false,
     shiftCount: 0,
-    achievements: [],
+    achievements: [], powerUses: { slow: 2, scan: 2, shield: 1 }, slowTimeLeft: 0, scanTimeLeft: 0, shieldTimeLeft: 0,
     time: 0,
     pulse: 0,
     spores: [],
@@ -1115,7 +1121,29 @@
     updateHUD();
   }
 
+    function drawScannerHints() {
+    if (state.scanTimeLeft <= 0 || !state.started) return;
+    const origin = state.nodes.find((n) => n.id === state.selectedNodeId) || state.nodes[0];
+    if (!origin) return;
+    ctx.save();
+    ctx.setLineDash([8, 8]);
+    ctx.lineDashOffset = -state.time * 40;
+    ctx.lineWidth = 2;
+    for (const target of state.nodes) {
+      if (target.id === origin.id) continue;
+      if (target.charge === origin.charge) continue; // Respects same-charge rule
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+      ctx.beginPath();
+      ctx.moveTo(origin.x, origin.y);
+      ctx.lineTo(target.x, target.y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   function drawBridges() {
+    drawScannerHints();
     const { time } = state;
 
     for (const bridge of state.bridges) {
@@ -1435,7 +1463,7 @@
     if (!state.started || state.isGameOver || state.bridgesCompleted >= state.bridgesTotal) return;
     const activeCount = state.predatorEyes.filter((e) => e.active).length;
     if (activeCount > 0) {
-      const rate = state.level >= 2 ? 2.4 : 0.7;
+      if (state.shieldTimeLeft > 0) { state.shieldTimeLeft = Math.max(0, state.shieldTimeLeft - dt); return; } const slowMult = state.slowTimeLeft > 0 ? 0.3 : 1; if (state.slowTimeLeft > 0) state.slowTimeLeft = Math.max(0, state.slowTimeLeft - dt); if (state.scanTimeLeft > 0) state.scanTimeLeft = Math.max(0, state.scanTimeLeft - dt); const rate = (state.level >= 2 ? 2.4 : 0.7) * slowMult;
       state.danger = Math.min(100, state.danger + activeCount * rate * dt);
     } else {
       state.danger = Math.max(0, state.danger - 1.5 * dt);
@@ -1689,4 +1717,55 @@
 
   resize();
   requestAnimationFrame(loop);
-})();
+
+  function updatePowerUI() {
+    if (slowUsesEl) slowUsesEl.textContent = String(state.powerUses.slow);
+    if (scanUsesEl) scanUsesEl.textContent = String(state.powerUses.scan);
+    if (shieldUsesEl) shieldUsesEl.textContent = String(state.powerUses.shield);
+    if (powerSlowBtn) {
+      powerSlowBtn.disabled = state.powerUses.slow <= 0;
+      powerSlowBtn.classList.toggle("active", state.slowTimeLeft > 0);
+    }
+    if (powerScanBtn) {
+      powerScanBtn.disabled = state.powerUses.scan <= 0;
+      powerScanBtn.classList.toggle("active", state.scanTimeLeft > 0);
+    }
+    if (powerShieldBtn) {
+      powerShieldBtn.disabled = state.powerUses.shield <= 0;
+      powerShieldBtn.classList.toggle("active", state.shieldTimeLeft > 0);
+    }
+  }
+
+  if (powerSlowBtn) {
+    powerSlowBtn.addEventListener("click", () => {
+      if (!state.started || state.powerUses.slow <= 0) return;
+      state.powerUses.slow -= 1;
+      state.slowTimeLeft = 8;
+      playShiftSound();
+      state.status = "Slow Time active (8s)";
+      updatePowerUI();
+      updateHUD();
+    });
+  }
+  if (powerScanBtn) {
+    powerScanBtn.addEventListener("click", () => {
+      if (!state.started || state.powerUses.scan <= 0) return;
+      state.powerUses.scan -= 1;
+      state.scanTimeLeft = 6;
+      playSelectSound();
+      state.status = "Colour Scanner active (6s)";
+      updatePowerUI();
+      updateHUD();
+    });
+  }
+  if (powerShieldBtn) {
+    powerShieldBtn.addEventListener("click", () => {
+      if (!state.started || state.powerUses.shield <= 0) return;
+      state.powerUses.shield -= 1;
+      state.shieldTimeLeft = 7;
+      playBridgeSound(false);
+      state.status = "Safe Shield active (7s)";
+      updatePowerUI();
+      updateHUD();
+    });
+  }})();
