@@ -4,6 +4,12 @@
 
   const spectrumNameEl = document.getElementById("spectrum-name");
   const angleEl = document.getElementById("theodolite-angle");
+  const hudLevelEl = document.getElementById("hud-level");
+  const hudScoreEl = document.getElementById("hud-score");
+  const hudBridgesEl = document.getElementById("hud-bridges");
+  const hudStatusEl = document.getElementById("hud-status");
+  const restartBtn = document.getElementById("restart-btn");
+  const homeBtn = document.getElementById("home-btn");
   const startScreenEl = document.getElementById("start-screen");
   const uiOverlayEl = document.getElementById("ui-overlay");
   const playBtn = document.getElementById("play-btn");
@@ -28,6 +34,11 @@
     angle: -0.45,
     spectrumIndex: 0,
     started: false,
+    level: 1,
+    score: 0,
+    bridgesCompleted: 0,
+    bridgesTotal: 3,
+    status: "Playing",
     time: 0,
     pulse: 0,
     spores: [],
@@ -578,12 +589,44 @@
     requestAnimationFrame(loop);
   }
 
+  function updateHUD() {
+    if (hudLevelEl) hudLevelEl.textContent = String(state.level);
+    if (hudScoreEl) hudScoreEl.textContent = String(state.score);
+    if (hudBridgesEl) hudBridgesEl.textContent = `${state.bridgesCompleted} / ${state.bridgesTotal}`;
+    if (hudStatusEl) hudStatusEl.textContent = state.status;
+    const current = SPECTRUMS[state.spectrumIndex];
+    if (spectrumNameEl) {
+      spectrumNameEl.textContent = current.name;
+      spectrumNameEl.style.color = current.color;
+    }
+  }
+
   function startGame() {
     state.started = true;
+    state.status = "Playing";
     state.pulse = 1;
+    updateHUD();
     if (startScreenEl) startScreenEl.classList.add("hidden");
     if (instructionsModal) instructionsModal.classList.add("hidden");
     if (uiOverlayEl) uiOverlayEl.classList.remove("hidden");
+  }
+
+  function restartGame() {
+    state.score = 0;
+    state.bridgesCompleted = 0;
+    state.spectrumIndex = 0;
+    state.status = "Playing";
+    state.pulse = 1;
+    updateHUD();
+  }
+
+  function goHome() {
+    state.started = false;
+    state.status = "Ready";
+    updateHUD();
+    if (uiOverlayEl) uiOverlayEl.classList.add("hidden");
+    if (instructionsModal) instructionsModal.classList.add("hidden");
+    if (startScreenEl) startScreenEl.classList.remove("hidden");
   }
 
   window.addEventListener("resize", resize);
@@ -598,6 +641,12 @@
 
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
+  }
+  if (restartBtn) {
+    restartBtn.addEventListener("click", restartGame);
+  }
+  if (homeBtn) {
+    homeBtn.addEventListener("click", goHome);
   }
   if (instructionsBtn && instructionsModal) {
     instructionsBtn.addEventListener("click", () => {

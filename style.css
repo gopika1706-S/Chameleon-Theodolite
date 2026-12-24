@@ -283,9 +283,70 @@ body {
 .hud-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: clamp(0.76rem, 1.5vw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--text-light);
+  background: rgba(7, 28, 25, 0.82);
+  border: 1px solid rgba(46, 230, 166, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.hud-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(18, 56, 50, 0.92);
+}
+
+.hud-btn:active {
+  transform: translateY(1px);
+}
+
+.hud-btn-restart {
+  border-color: rgba(255, 209, 102, 0.65);
+  color: var(--accent-gold);
+}
+
+.hud-btn-restart:hover {
+  background: rgba(255, 209, 102, 0.16);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+}
+
+.hud-btn-home {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: var(--accent-cyan);
+}
+
+.hud-btn-home:hover {
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
 }
 
 .game-title {
@@ -308,17 +369,22 @@ body {
 .hud-badge {
   padding: 6px 12px;
   font-size: clamp(0.75rem, 1.6vw, 0.9rem);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: rgba(5, 20, 18, 0.78);
+  border: 1px solid rgba(46, 230, 166, 0.48);
   border-radius: 999px;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: rgba(240, 253, 249, 0.85);
+  color: rgba(240, 253, 249, 0.92);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.hud-status-badge {
+  border-color: rgba(255, 79, 216, 0.55);
 }
 
 .hud-badge strong {
   color: var(--accent-gold);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .hud-hint {

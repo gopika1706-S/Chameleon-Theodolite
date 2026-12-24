@@ -44,10 +44,20 @@
     <!-- Active Game HUD -->
     <div id="ui-overlay" class="hidden">
       <header class="hud-bar">
-        <h1 class="game-title">CHAMELEON THEODOLITE</h1>
-        <div class="hud-stats">
-          <span class="hud-badge">Spectrum: <strong id="spectrum-name">Emerald</strong></span>
-          <span class="hud-badge">Angle: <strong id="theodolite-angle">0°</strong></span>
+        <div class="hud-left">
+          <h1 class="game-title">CHAMELEON THEODOLITE</h1>
+          <div class="hud-stats" role="status" aria-live="polite">
+            <span class="hud-badge">Level: <strong id="hud-level">1</strong></span>
+            <span class="hud-badge">Score: <strong id="hud-score">0</strong></span>
+            <span class="hud-badge">Bridges: <strong id="hud-bridges">0 / 3</strong></span>
+            <span class="hud-badge hud-status-badge">Status: <strong id="hud-status">Playing</strong></span>
+            <span class="hud-badge">Spectrum: <strong id="spectrum-name">Emerald</strong></span>
+            <span class="hud-badge">Angle: <strong id="theodolite-angle">0°</strong></span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="restart-btn" class="hud-btn hud-btn-restart" type="button" aria-label="Restart level">Restart</button>
+          <button id="home-btn" class="hud-btn hud-btn-home" type="button" aria-label="Return to home screen">Home</button>
         </div>
       </header>
       <div class="hud-hint">
