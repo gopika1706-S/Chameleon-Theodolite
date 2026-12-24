@@ -407,6 +407,37 @@ body {
   font-weight: 700;
 }
 
+.warning-banner {
+  position: absolute;
+  left: 50%;
+  top: clamp(92px, 14vh, 130px);
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff0f3;
+  background: rgba(120, 14, 34, 0.9);
+  border: 1.5px solid #ff4d6d;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 77, 109, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  z-index: 15;
+  text-align: center;
+  max-width: 90vw;
+  animation: warningShake 0.35s ease;
+}
+
+@keyframes warningShake {
+  0%, 100% { transform: translateX(-50%); }
+  20% { transform: translateX(calc(-50% - 8px)); }
+  40% { transform: translateX(calc(-50% + 8px)); }
+  60% { transform: translateX(calc(-50% - 5px)); }
+  80% { transform: translateX(calc(-50% + 5px)); }
+}
+
 .node-info-card {
   position: absolute;
   right: clamp(12px, 2.5vw, 24px);

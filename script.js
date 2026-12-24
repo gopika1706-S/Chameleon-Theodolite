@@ -19,6 +19,7 @@
   const infoNodeCharge = document.getElementById("info-node-charge");
   const infoNodeStatus = document.getElementById("info-node-status");
   const deselectNodeBtn = document.getElementById("deselect-node-btn");
+  const warningBannerEl = document.getElementById("warning-banner");
   const startScreenEl = document.getElementById("start-screen");
   const uiOverlayEl = document.getElementById("ui-overlay");
   const playBtn = document.getElementById("play-btn");
@@ -71,7 +72,7 @@
     { id: "N3", nx: 0.50, ny: 0.22, spectrumIndex: 2, charge: 70 },
     { id: "N4", nx: 0.70, ny: 0.28, spectrumIndex: 3, charge: 50 },
     { id: "N5", nx: 0.84, ny: 0.42, spectrumIndex: 4, charge: 65 },
-    { id: "N6", nx: 0.22, ny: 0.62, spectrumIndex: 3, charge: 45 },
+    { id: "N6", nx: 0.22, ny: 0.62, spectrumIndex: 3, charge: 40 },
     { id: "N7", nx: 0.78, ny: 0.62, spectrumIndex: 0, charge: 60 },
   ];
 
@@ -708,9 +709,10 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Target reticle at end of preview
-    ctx.strokeStyle = hitNode ? "#ffd166" : color;
-    ctx.lineWidth = 2;
+    // Target reticle at end of preview (red warning if identical charge)
+    const isInvalidCharge = hitNode && hitNode.charge === origin.charge;
+    ctx.strokeStyle = isInvalidCharge ? "#ff4d6d" : hitNode ? "#ffd166" : color;
+    ctx.lineWidth = isInvalidCharge ? 3.5 : 2;
     ctx.beginPath();
     ctx.arc(endX, endY, hitNode ? hitNode.radius + 14 : 9, 0, Math.PI * 2);
     ctx.stroke();
@@ -721,6 +723,22 @@
       const deg = Math.round((-state.aimAngle * 180) / Math.PI);
       angleEl.textContent = `${deg}°`;
     }
+  }
+
+  let warningTimeoutId = null;
+  function showWarning(message) {
+    if (!warningBannerEl) return;
+    warningBannerEl.textContent = message;
+    warningBannerEl.classList.remove("hidden");
+    // Restart shake animation
+    warningBannerEl.style.animation = "none";
+    void warningBannerEl.offsetWidth;
+    warningBannerEl.style.animation = "";
+
+    clearTimeout(warningTimeoutId);
+    warningTimeoutId = setTimeout(() => {
+      warningBannerEl.classList.add("hidden");
+    }, 3000);
   }
 
   function buildLaserBridge() {
@@ -746,6 +764,16 @@
     );
     if (alreadyLinked) {
       state.status = `${fromNode.id} and ${toNode.id} are already linked`;
+      updateHUD();
+      return;
+    }
+
+    // Core puzzle validation: identical charge values cannot share a laser rail
+    if (fromNode.charge === toNode.charge) {
+      const msg = `Invalid connection! ${fromNode.id} and ${toNode.id} both have Charge ${fromNode.charge}.`;
+      showWarning(msg);
+      state.status = `Blocked: Identical Charge (${fromNode.charge})`;
+      state.pulse = 0.6;
       updateHUD();
       return;
     }
