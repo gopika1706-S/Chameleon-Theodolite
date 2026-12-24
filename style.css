@@ -407,6 +407,43 @@ body {
   font-weight: 700;
 }
 
+.tutorial-banner {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(54px, 7.5vh, 74px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: clamp(0.8rem, 1.7vw, 0.92rem);
+  font-weight: 600;
+  color: var(--text-light);
+  background: rgba(6, 28, 25, 0.86);
+  border: 1px solid rgba(46, 230, 166, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 18px rgba(46, 230, 166, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  z-index: 12;
+  max-width: 92vw;
+  text-align: center;
+}
+
+.tutorial-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #05201b;
+  background: linear-gradient(120deg, var(--accent-emerald), var(--accent-gold));
+}
+
 .warning-banner {
   position: absolute;
   left: 50%;

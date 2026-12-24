@@ -20,6 +20,8 @@
   const infoNodeStatus = document.getElementById("info-node-status");
   const deselectNodeBtn = document.getElementById("deselect-node-btn");
   const warningBannerEl = document.getElementById("warning-banner");
+  const tutorialBannerEl = document.getElementById("tutorial-banner");
+  const tutorialTextEl = document.getElementById("tutorial-text");
   const startScreenEl = document.getElementById("start-screen");
   const uiOverlayEl = document.getElementById("ui-overlay");
   const playBtn = document.getElementById("play-btn");
@@ -47,8 +49,11 @@
     level: 1,
     score: 0,
     bridgesCompleted: 0,
-    bridgesTotal: 3,
+    bridgesTotal: 2,
     status: "Playing",
+    tutorialStep: 0, // 0: select, 1: shift, 2: aim, 3: link, 4: complete
+    hasShifted: false,
+    hasAimed: false,
     time: 0,
     pulse: 0,
     spores: [],
@@ -67,14 +72,12 @@
     burstParticles: [],
   };
 
+  // Level 1 beginner tutorial layout: fewer nodes, calm spacing, no identical-charge trap
   const LEVEL_NODE_LAYOUTS = [
-    { id: "N1", nx: 0.16, ny: 0.42, spectrumIndex: 0, charge: 40 },
-    { id: "N2", nx: 0.30, ny: 0.28, spectrumIndex: 1, charge: 55 },
-    { id: "N3", nx: 0.50, ny: 0.22, spectrumIndex: 2, charge: 70 },
-    { id: "N4", nx: 0.70, ny: 0.28, spectrumIndex: 3, charge: 50 },
-    { id: "N5", nx: 0.84, ny: 0.42, spectrumIndex: 4, charge: 65 },
-    { id: "N6", nx: 0.22, ny: 0.62, spectrumIndex: 3, charge: 40 },
-    { id: "N7", nx: 0.78, ny: 0.62, spectrumIndex: 0, charge: 60 },
+    { id: "N1", nx: 0.22, ny: 0.44, spectrumIndex: 0, charge: 20 },
+    { id: "N2", nx: 0.46, ny: 0.30, spectrumIndex: 1, charge: 35 },
+    { id: "N3", nx: 0.74, ny: 0.42, spectrumIndex: 0, charge: 50 },
+    { id: "N4", nx: 0.56, ny: 0.58, spectrumIndex: 3, charge: 65 },
   ];
 
   function hexToRgb(hex) {
@@ -134,6 +137,7 @@
     node.shiftFlash = 1;
 
     state.spectrumIndex = node.spectrumIndex;
+    state.hasShifted = true;
     state.pulse = 1;
     state.status = `Shifted ${node.id} → ${node.pigment}`;
     updateHUD();
@@ -650,11 +654,18 @@
 
     // Rotate laser smoothly with arrow keys
     const turnSpeed = 2.0; // radians/sec
+    let turnedWithKeys = false;
     if (state.keysHeld.has("ArrowLeft") || state.keysHeld.has("ArrowUp")) {
       state.aimAngle -= turnSpeed * dt;
+      turnedWithKeys = true;
     }
     if (state.keysHeld.has("ArrowRight") || state.keysHeld.has("ArrowDown")) {
       state.aimAngle += turnSpeed * dt;
+      turnedWithKeys = true;
+    }
+    if (turnedWithKeys && !state.hasAimed) {
+      state.hasAimed = true;
+      updateTutorialGuide();
     }
 
     const dirX = Math.cos(state.aimAngle);
@@ -1142,6 +1153,35 @@
     if (infoNodeStatus) infoNodeStatus.textContent = node.connected ? "Linked" : "Unlinked";
   }
 
+  function updateTutorialGuide() {
+    if (!tutorialBannerEl || !tutorialTextEl) return;
+    if (!state.started || state.level !== 1) {
+      tutorialBannerEl.classList.add("hidden");
+      return;
+    }
+
+    tutorialBannerEl.classList.remove("hidden");
+    let step = 0;
+    let message = "Step 1/4: Click any glowing node to select it.";
+
+    if (state.bridgesCompleted >= state.bridgesTotal) {
+      step = 4;
+      message = "Tutorial Complete! Take your time exploring or press Restart to replay.";
+    } else if (state.hasAimed && state.targetNodeId) {
+      step = 3;
+      message = "Step 4/4: Press Enter or click Link to build your glowing laser bridge!";
+    } else if (state.hasShifted && state.selectedNodeId) {
+      step = 2;
+      message = "Step 3/4: Drag with your mouse or hold Arrow keys to aim at another node.";
+    } else if (state.selectedNodeId) {
+      step = 1;
+      message = "Step 2/4: Press Space or click Shift to change the node's pigment colour.";
+    }
+
+    state.tutorialStep = step;
+    tutorialTextEl.textContent = message;
+  }
+
   function updateHUD() {
     if (hudLevelEl) hudLevelEl.textContent = String(state.level);
     if (hudScoreEl) hudScoreEl.textContent = String(state.score);
@@ -1153,6 +1193,7 @@
       spectrumNameEl.style.color = current.color;
     }
     updateNodeInfoCard();
+    updateTutorialGuide();
   }
 
   function startGame() {
@@ -1172,6 +1213,9 @@
     state.spectrumIndex = 0;
     state.selectedNodeId = null;
     state.targetNodeId = null;
+    state.tutorialStep = 0;
+    state.hasShifted = false;
+    state.hasAimed = false;
     state.status = "Playing";
     state.pulse = 1;
     initNodes();
@@ -1195,6 +1239,10 @@
       const origin = state.nodes.find((n) => n.id === state.selectedNodeId);
       if (origin) {
         state.aimAngle = Math.atan2(state.pointerY - origin.y, state.pointerX - origin.x);
+        if (!state.hasAimed) {
+          state.hasAimed = true;
+          updateTutorialGuide();
+        }
       }
     }
   });
@@ -1232,6 +1280,9 @@
   function deselectNode() {
     state.selectedNodeId = null;
     state.targetNodeId = null;
+    state.tutorialStep = 0;
+    state.hasShifted = false;
+    state.hasAimed = false;
     state.status = "Playing";
     updateHUD();
   }
