@@ -32,6 +32,10 @@
     pulse: 0,
     spores: [],
     leaves: [],
+    trees: [],
+    vines: [],
+    flowers: [],
+    plants: [],
   };
 
   function resize() {
@@ -74,6 +78,68 @@
         fromTop: i % 2 === 0,
       };
     });
+
+    // Ancient fantasy trees
+    const treeCount = Math.max(6, Math.floor(state.width / 190));
+    state.trees = Array.from({ length: treeCount }, (_, i) => {
+      const t = (i + 0.5) / treeCount;
+      const jitter = (Math.random() - 0.5) * (state.width / treeCount) * 0.45;
+      return {
+        x: t * state.width + jitter,
+        width: 28 + Math.random() * 34,
+        height: state.height * (0.55 + Math.random() * 0.32),
+        canopyRadius: 70 + Math.random() * 65,
+        hue: 148 + Math.random() * 42,
+        accent: SPECTRUMS[Math.floor(Math.random() * SPECTRUMS.length)].color,
+        depth: 0.4 + Math.random() * 0.6,
+      };
+    });
+
+    // Hanging green vines
+    const vineCount = Math.max(9, Math.floor(state.width / 120));
+    state.vines = Array.from({ length: vineCount }, (_, i) => ({
+      x: (i / Math.max(1, vineCount - 1)) * state.width + (Math.random() - 0.5) * 40,
+      length: state.height * (0.22 + Math.random() * 0.34),
+      segments: 5 + Math.floor(Math.random() * 4),
+      swayOffset: Math.random() * Math.PI * 2,
+      swaySpeed: 0.7 + Math.random() * 0.6,
+      hue: 120 + Math.random() * 35,
+    }));
+
+    // Colourful foreground plants & ferns on cliff ledges
+    const plantCount = Math.max(12, Math.floor(state.width / 95));
+    state.plants = Array.from({ length: plantCount }, () => {
+      const onLeft = Math.random() < 0.5;
+      const x = onLeft
+        ? Math.random() * (state.width * 0.34)
+        : state.width * 0.66 + Math.random() * (state.width * 0.34);
+      return {
+        x,
+        scale: 0.75 + Math.random() * 0.85,
+        blades: 4 + Math.floor(Math.random() * 4),
+        hue: 135 + Math.random() * 165,
+        swayOffset: Math.random() * Math.PI * 2,
+      };
+    });
+
+    // Glowing bioluminescent flowers along both ledges
+    const flowerCount = Math.max(8, Math.floor(state.width / 150));
+    state.flowers = Array.from({ length: flowerCount }, (_, i) => {
+      const onLeft = i % 2 === 0;
+      const x = onLeft
+        ? 28 + Math.random() * (state.width * 0.28)
+        : state.width * 0.72 + Math.random() * (state.width * 0.26 - 28);
+      const palette = SPECTRUMS[Math.floor(Math.random() * SPECTRUMS.length)];
+      return {
+        x,
+        stemHeight: 28 + Math.random() * 42,
+        petalRadius: 7 + Math.random() * 7,
+        petals: 5 + Math.floor(Math.random() * 3),
+        color: palette.color,
+        glow: palette.glow,
+        phase: Math.random() * Math.PI * 2,
+      };
+    });
   }
 
   function updatePointer(clientX, clientY) {
@@ -102,22 +168,245 @@
   function drawBackground(current) {
     const { width, height, time } = state;
 
+    // Twilight emerald sky gradient
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, "#092522");
-    grad.addColorStop(0.55, "#0d3530");
-    grad.addColorStop(1, "#061614");
+    grad.addColorStop(0, "#0a2a29");
+    grad.addColorStop(0.45, "#0f3d36");
+    grad.addColorStop(0.75, "#0a2422");
+    grad.addColorStop(1, "#040d0f");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
     // Ambient chromatic mist
-    const mistX = width * 0.5 + Math.sin(time * 0.35) * (width * 0.15);
-    const mistY = height * 0.32;
+    const mistX = width * 0.5 + Math.sin(time * 0.35) * (width * 0.14);
+    const mistY = height * 0.3;
     const mist = ctx.createRadialGradient(mistX, mistY, 10, mistX, mistY, Math.max(width, height) * 0.55);
-    mist.addColorStop(0, current.glow.replace("0.45", "0.22"));
-    mist.addColorStop(0.5, "rgba(56, 189, 248, 0.06)");
+    mist.addColorStop(0, current.glow.replace("0.45", "0.24"));
+    mist.addColorStop(0.5, "rgba(56, 189, 248, 0.08)");
     mist.addColorStop(1, "rgba(7, 25, 23, 0)");
     ctx.fillStyle = mist;
     ctx.fillRect(0, 0, width, height);
+
+    // Subtle canopy sunbeams
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const bx = width * (0.22 + i * 0.28) + Math.sin(time * 0.25 + i) * 20;
+      const rayGrad = ctx.createLinearGradient(bx, 0, bx + 90, height * 0.85);
+      rayGrad.addColorStop(0, "rgba(46, 230, 166, 0.09)");
+      rayGrad.addColorStop(1, "rgba(46, 230, 166, 0)");
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(bx - 35, 0);
+      ctx.lineTo(bx + 45, 0);
+      ctx.lineTo(bx + 150, height * 0.85);
+      ctx.lineTo(bx + 10, height * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTrees() {
+    const { height } = state;
+
+    for (const tree of state.trees) {
+      const baseY = height * 0.88;
+      const topY = baseY - tree.height;
+
+      // Trunk
+      ctx.save();
+      ctx.fillStyle = `hsla(${tree.hue - 110}, 28%, ${10 + tree.depth * 6}%, 0.78)`;
+      ctx.beginPath();
+      ctx.moveTo(tree.x - tree.width * 0.6, baseY);
+      ctx.quadraticCurveTo(tree.x - tree.width * 0.25, (baseY + topY) * 0.5, tree.x - tree.width * 0.22, topY);
+      ctx.lineTo(tree.x + tree.width * 0.22, topY);
+      ctx.quadraticCurveTo(tree.x + tree.width * 0.25, (baseY + topY) * 0.5, tree.x + tree.width * 0.6, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Layered glowing canopy
+      ctx.fillStyle = `hsla(${tree.hue}, 52%, ${18 + tree.depth * 6}%, 0.85)`;
+      ctx.beginPath();
+      ctx.arc(tree.x, topY, tree.canopyRadius, 0, Math.PI * 2);
+      ctx.arc(tree.x - tree.canopyRadius * 0.55, topY + 18, tree.canopyRadius * 0.68, 0, Math.PI * 2);
+      ctx.arc(tree.x + tree.canopyRadius * 0.55, topY + 16, tree.canopyRadius * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Faint bioluminescent rim under canopy
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = tree.accent;
+      ctx.beginPath();
+      ctx.arc(tree.x, topY + tree.canopyRadius * 0.28, tree.canopyRadius * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawChasms() {
+    const { width, height, time } = state;
+    const chasmY = height * 0.79;
+
+    // Deep abyss glow between cliff ledges
+    const abyssGrad = ctx.createLinearGradient(0, chasmY - 20, 0, height);
+    abyssGrad.addColorStop(0, "rgba(4, 14, 18, 0)");
+    abyssGrad.addColorStop(0.35, "rgba(4, 16, 22, 0.82)");
+    abyssGrad.addColorStop(1, "#020709");
+    ctx.fillStyle = abyssGrad;
+    ctx.fillRect(0, chasmY - 20, width, height - chasmY + 20);
+
+    // Rising chasm mist
+    const mistAlpha = 0.14 + Math.sin(time * 0.8) * 0.04;
+    const chasmMist = ctx.createLinearGradient(0, chasmY, 0, height);
+    chasmMist.addColorStop(0, `rgba(46, 230, 166, ${mistAlpha})`);
+    chasmMist.addColorStop(0.5, `rgba(168, 85, 247, ${mistAlpha * 0.7})`);
+    chasmMist.addColorStop(1, "rgba(2, 7, 9, 0)");
+    ctx.fillStyle = chasmMist;
+    ctx.fillRect(width * 0.24, chasmY, width * 0.52, height - chasmY);
+
+    // Left cliff ledge
+    ctx.save();
+    ctx.fillStyle = "#08201e";
+    ctx.beginPath();
+    ctx.moveTo(0, chasmY - 14);
+    ctx.lineTo(width * 0.26, chasmY + 4);
+    ctx.lineTo(width * 0.36, height * 0.86);
+    ctx.lineTo(width * 0.31, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right cliff ledge
+    ctx.beginPath();
+    ctx.moveTo(width, chasmY - 18);
+    ctx.lineTo(width * 0.74, chasmY + 2);
+    ctx.lineTo(width * 0.64, height * 0.86);
+    ctx.lineTo(width * 0.69, height);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing moss rim on cliff edges
+    ctx.strokeStyle = "rgba(46, 230, 166, 0.45)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, chasmY - 14);
+    ctx.lineTo(width * 0.26, chasmY + 4);
+    ctx.moveTo(width, chasmY - 18);
+    ctx.lineTo(width * 0.74, chasmY + 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawVines() {
+    const { time } = state;
+
+    for (const v of state.vines) {
+      const segLen = v.length / v.segments;
+      let px = v.x;
+      let py = -6;
+
+      ctx.save();
+      ctx.strokeStyle = `hsla(${v.hue}, 65%, 34%, 0.9)`;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+
+      for (let i = 1; i <= v.segments; i++) {
+        const sway = Math.sin(time * v.swaySpeed + v.swayOffset + i * 0.45) * (4 + i * 2.4);
+        const nx = v.x + sway;
+        const ny = i * segLen;
+        ctx.lineTo(nx, ny);
+
+        // Small vine leaves
+        if (i % 2 === 0) {
+          ctx.save();
+          ctx.translate(nx, ny);
+          ctx.fillStyle = `hsla(${v.hue + 12}, 70%, 42%, 0.85)`;
+          ctx.beginPath();
+          ctx.ellipse(6, 2, 7, 3.2, 0.4, 0, Math.PI * 2);
+          ctx.ellipse(-6, 4, 6, 2.8, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        px = nx;
+        py = ny;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawPlantsAndFlowers() {
+    const { height, time } = state;
+    const groundY = height * 0.79;
+
+    // Colourful jungle ferns & plants
+    for (const p of state.plants) {
+      const sway = Math.sin(time * 1.3 + p.swayOffset) * 5;
+      ctx.save();
+      ctx.translate(p.x, groundY + 4);
+      for (let b = 0; b < p.blades; b++) {
+        const spread = ((b / Math.max(1, p.blades - 1)) - 0.5) * 1.1;
+        const len = (34 + (b % 2) * 14) * p.scale;
+        ctx.save();
+        ctx.rotate(spread + sway * 0.015);
+        ctx.fillStyle = `hsla(${p.hue + b * 8}, 68%, 38%, 0.88)`;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(len * 0.28, -len * 0.55, 0, -len);
+        ctx.quadraticCurveTo(-len * 0.28, -len * 0.55, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Glowing bioluminescent flowers
+    for (const f of state.flowers) {
+      const sway = Math.sin(time * 1.1 + f.phase) * 4;
+      const fx = f.x + sway;
+      const fy = groundY - f.stemHeight;
+      const pulse = 0.85 + Math.sin(time * 2.5 + f.phase) * 0.2;
+
+      ctx.save();
+      // Stem
+      ctx.strokeStyle = "#1fa971";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(f.x, groundY + 4);
+      ctx.quadraticCurveTo(f.x + sway * 0.4, groundY - f.stemHeight * 0.5, fx, fy);
+      ctx.stroke();
+
+      // Flower glow halo
+      ctx.translate(fx, fy);
+      ctx.shadowColor = f.color;
+      ctx.shadowBlur = 18 * pulse;
+      ctx.fillStyle = f.color;
+
+      for (let i = 0; i < f.petals; i++) {
+        const a = (i / f.petals) * Math.PI * 2 + time * 0.2;
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.cos(a) * f.petalRadius * 0.72,
+          Math.sin(a) * f.petalRadius * 0.72,
+          f.petalRadius * 0.65,
+          f.petalRadius * 0.38,
+          a,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      // Luminous center
+      ctx.fillStyle = "#fff8dc";
+      ctx.beginPath();
+      ctx.arc(0, 0, f.petalRadius * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawCanopyLeaves() {
@@ -278,7 +567,11 @@
     const current = SPECTRUMS[state.spectrumIndex];
 
     drawBackground(current);
+    drawTrees();
     drawCanopyLeaves();
+    drawVines();
+    drawChasms();
+    drawPlantsAndFlowers();
     drawSpores(dt);
     drawTheodolite(current);
 
