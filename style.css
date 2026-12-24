@@ -223,6 +223,29 @@ body {
   box-shadow: 0 0 28px rgba(255, 79, 216, 0.4);
 }
 
+.complete-card {
+  max-width: 560px;
+}
+
+.complete-title {
+  font-size: clamp(1.8rem, 4.8vw, 2.8rem);
+}
+
+.complete-score-box {
+  display: inline-block;
+  margin: 0 auto 26px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: clamp(0.95rem, 2vw, 1.12rem);
+  background: rgba(5, 22, 20, 0.8);
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  color: rgba(240, 253, 249, 0.92);
+}
+
+.complete-score-box strong {
+  color: var(--accent-gold);
+}
+
 .modal {
   position: fixed;
   inset: 0;

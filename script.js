@@ -23,6 +23,12 @@
   const tutorialBannerEl = document.getElementById("tutorial-banner");
   const tutorialTextEl = document.getElementById("tutorial-text");
   const startScreenEl = document.getElementById("start-screen");
+  const levelCompleteScreenEl = document.getElementById("level-complete-screen");
+  const completeTitleEl = document.getElementById("complete-title");
+  const completeScoreEl = document.getElementById("complete-score");
+  const completeBridgesEl = document.getElementById("complete-bridges");
+  const nextLevelBtn = document.getElementById("next-level-btn");
+  const replayLevelBtn = document.getElementById("replay-level-btn");
   const uiOverlayEl = document.getElementById("ui-overlay");
   const playBtn = document.getElementById("play-btn");
   const instructionsBtn = document.getElementById("instructions-btn");
@@ -911,6 +917,7 @@
     if (state.bridgesCompleted >= state.bridgesTotal) {
       playLevelClearSound();
       state.status = `Level ${state.level} Complete! (${state.bridgesCompleted}/${state.bridgesTotal} bridges)`;
+      showLevelComplete();
     } else {
       state.status = matched
         ? `Chromatic Bridge! ${fromNode.id} ↔ ${toNode.id} (+${points})`
@@ -1196,12 +1203,36 @@
     updateTutorialGuide();
   }
 
+  function showLevelComplete() {
+    if (!levelCompleteScreenEl) return;
+    if (completeTitleEl) completeTitleEl.textContent = `Level ${state.level} Completed!`;
+    if (completeScoreEl) completeScoreEl.textContent = String(state.score);
+    if (completeBridgesEl) completeBridgesEl.textContent = `${state.bridgesCompleted} / ${state.bridgesTotal}`;
+    levelCompleteScreenEl.classList.remove("hidden");
+  }
+
+  function goToNextLevel() {
+    // Prevent skipping unfinished objectives
+    if (state.bridgesCompleted < state.bridgesTotal) return;
+    if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
+    state.level += 1;
+    state.bridgesCompleted = 0;
+    state.bridges = [];
+    state.selectedNodeId = null;
+    state.targetNodeId = null;
+    state.status = "Playing";
+    state.pulse = 1;
+    initNodes();
+    updateHUD();
+  }
+
   function startGame() {
     state.started = true;
     state.status = "Playing";
     state.pulse = 1;
     updateHUD();
     if (startScreenEl) startScreenEl.classList.add("hidden");
+    if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
     if (instructionsModal) instructionsModal.classList.add("hidden");
     if (uiOverlayEl) uiOverlayEl.classList.remove("hidden");
   }
@@ -1218,6 +1249,7 @@
     state.hasAimed = false;
     state.status = "Playing";
     state.pulse = 1;
+    if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
     initNodes();
     updateHUD();
   }
@@ -1227,6 +1259,7 @@
     state.status = "Ready";
     updateHUD();
     if (uiOverlayEl) uiOverlayEl.classList.add("hidden");
+    if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
     if (instructionsModal) instructionsModal.classList.add("hidden");
     if (startScreenEl) startScreenEl.classList.remove("hidden");
   }
@@ -1293,6 +1326,12 @@
 
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
+  }
+  if (nextLevelBtn) {
+    nextLevelBtn.addEventListener("click", goToNextLevel);
+  }
+  if (replayLevelBtn) {
+    replayLevelBtn.addEventListener("click", restartGame);
   }
   if (linkBtn) {
     linkBtn.addEventListener("click", buildLaserBridge);
