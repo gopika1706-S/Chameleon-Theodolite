@@ -8,6 +8,7 @@
   const hudScoreEl = document.getElementById("hud-score");
   const hudBridgesEl = document.getElementById("hud-bridges");
   const hudStatusEl = document.getElementById("hud-status");
+  const shiftBtn = document.getElementById("shift-btn");
   const restartBtn = document.getElementById("restart-btn");
   const homeBtn = document.getElementById("home-btn");
   const startScreenEl = document.getElementById("start-screen");
@@ -61,9 +62,24 @@
     { id: "N7", nx: 0.78, ny: 0.62, spectrumIndex: 0, charge: 60 },
   ];
 
+  function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    const num = parseInt(clean, 16);
+    return {
+      r: (num >> 16) & 255,
+      g: (num >> 8) & 255,
+      b: num & 255,
+    };
+  }
+
+  function rgbString(rgb, alpha = 1) {
+    return `rgba(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}, ${alpha})`;
+  }
+
   function initNodes() {
     state.nodes = LEVEL_NODE_LAYOUTS.map((def) => {
       const palette = SPECTRUMS[def.spectrumIndex];
+      const rgb = hexToRgb(palette.color);
       return {
         id: def.id,
         nx: def.nx,
@@ -75,11 +91,37 @@
         pigment: palette.name,
         color: palette.color,
         glow: palette.glow,
+        currentRgb: { ...rgb },
+        targetRgb: { ...rgb },
+        shiftFlash: 0,
         charge: def.charge,
         connected: false,
       };
     });
     state.selectedNodeId = null;
+  }
+
+  function shiftSelectedNodePigment() {
+    if (!state.started) return;
+    const node = state.nodes.find((n) => n.id === state.selectedNodeId);
+    if (!node) {
+      state.status = "Select a node first";
+      updateHUD();
+      return;
+    }
+
+    node.spectrumIndex = (node.spectrumIndex + 1) % SPECTRUMS.length;
+    const palette = SPECTRUMS[node.spectrumIndex];
+    node.pigment = palette.name;
+    node.color = palette.color;
+    node.glow = palette.glow;
+    node.targetRgb = hexToRgb(palette.color);
+    node.shiftFlash = 1;
+
+    state.spectrumIndex = node.spectrumIndex;
+    state.pulse = 1;
+    state.status = `Shifted ${node.id} → ${node.pigment}`;
+    updateHUD();
   }
 
   function updateNodePositions() {
@@ -487,20 +529,41 @@
     }
   }
 
-  function drawNodes() {
+  function drawNodes(dt) {
     const { time } = state;
 
     for (const node of state.nodes) {
+      // Smooth RGB colour transition
+      const lerpFactor = Math.min(1, dt * 8);
+      node.currentRgb.r += (node.targetRgb.r - node.currentRgb.r) * lerpFactor;
+      node.currentRgb.g += (node.targetRgb.g - node.currentRgb.g) * lerpFactor;
+      node.currentRgb.b += (node.targetRgb.b - node.currentRgb.b) * lerpFactor;
+      node.shiftFlash = Math.max(0, node.shiftFlash - dt * 2.2);
+
+      const displayColor = rgbString(node.currentRgb, 1);
       const isSelected = node.id === state.selectedNodeId;
-      const pulse = 1 + Math.sin(time * 3 + node.charge) * (isSelected ? 0.09 : 0.04);
+      const pulse = 1 + Math.sin(time * 3 + node.charge) * (isSelected ? 0.09 : 0.04) + node.shiftFlash * 0.14;
       const r = node.radius * pulse;
 
       ctx.save();
       ctx.translate(node.x, node.y);
 
+      // Expanding ripple ring on pigment shift
+      if (node.shiftFlash > 0.01) {
+        ctx.save();
+        const rippleR = r + (1 - node.shiftFlash) * r * 1.9;
+        ctx.strokeStyle = displayColor;
+        ctx.globalAlpha = node.shiftFlash * 0.9;
+        ctx.lineWidth = 4 * node.shiftFlash;
+        ctx.beginPath();
+        ctx.arc(0, 0, rippleR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Selection / connection outer ring
       if (isSelected || node.connected) {
-        ctx.strokeStyle = isSelected ? "#ffffff" : node.color;
+        ctx.strokeStyle = isSelected ? "#ffffff" : displayColor;
         ctx.lineWidth = isSelected ? 3.5 : 2.5;
         ctx.globalAlpha = isSelected ? 0.95 : 0.7;
         ctx.setLineDash(node.connected ? [] : [6, 5]);
@@ -512,11 +575,11 @@
       }
 
       // Glowing node body
-      ctx.shadowColor = node.color;
-      ctx.shadowBlur = isSelected ? 28 : 16;
+      ctx.shadowColor = displayColor;
+      ctx.shadowBlur = isSelected ? 28 + node.shiftFlash * 20 : 16;
       const bodyGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
       bodyGrad.addColorStop(0, "#ffffff");
-      bodyGrad.addColorStop(0.28, node.color);
+      bodyGrad.addColorStop(0.28, displayColor);
       bodyGrad.addColorStop(1, "#071917");
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
@@ -525,7 +588,7 @@
 
       // Crisp border
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = node.color;
+      ctx.strokeStyle = displayColor;
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
@@ -541,7 +604,7 @@
       const statusText = node.connected ? "LINKED" : isSelected ? "SELECTED" : node.pigment.toUpperCase();
       const textWidth = ctx.measureText(statusText).width + 10;
       ctx.fillStyle = "rgba(4, 18, 16, 0.82)";
-      ctx.strokeStyle = isSelected ? "#ffd166" : node.color;
+      ctx.strokeStyle = isSelected ? "#ffd166" : displayColor;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(-textWidth / 2, r + 10, textWidth, 16, 8);
@@ -710,7 +773,7 @@
     drawPlantsAndFlowers();
     drawSpores(dt);
     drawTheodolite(current);
-    drawNodes();
+    drawNodes(dt);
 
     requestAnimationFrame(loop);
   }
@@ -782,6 +845,15 @@
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
   }
+  if (shiftBtn) {
+    shiftBtn.addEventListener("click", shiftSelectedNodePigment);
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && state.started) {
+      e.preventDefault();
+      shiftSelectedNodePigment();
+    }
+  });
   if (restartBtn) {
     restartBtn.addEventListener("click", restartGame);
   }
