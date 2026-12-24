@@ -93,27 +93,62 @@
     predatorEyes: [],
   };
 
-  // Level 1 beginner tutorial layout: fewer nodes, calm spacing, no identical-charge trap
-  const LEVEL_1_LAYOUT = [
-    { id: "N1", nx: 0.22, ny: 0.44, spectrumIndex: 0, charge: 20 },
-    { id: "N2", nx: 0.46, ny: 0.30, spectrumIndex: 1, charge: 35 },
-    { id: "N3", nx: 0.74, ny: 0.42, spectrumIndex: 0, charge: 50 },
-    { id: "N4", nx: 0.56, ny: 0.58, spectrumIndex: 3, charge: 65 },
+  // Multiple solvable puzzle variations for Level 1 (beginner tutorial)
+  const LEVEL_1_VARIANTS = [
+    [
+      { id: "N1", nx: 0.22, ny: 0.44, spectrumIndex: 0, charge: 20 },
+      { id: "N2", nx: 0.46, ny: 0.30, spectrumIndex: 1, charge: 35 },
+      { id: "N3", nx: 0.74, ny: 0.42, spectrumIndex: 0, charge: 50 },
+      { id: "N4", nx: 0.56, ny: 0.58, spectrumIndex: 3, charge: 65 },
+    ],
+    [
+      { id: "N1", nx: 0.20, ny: 0.32, spectrumIndex: 1, charge: 15 },
+      { id: "N2", nx: 0.48, ny: 0.56, spectrumIndex: 2, charge: 30 },
+      { id: "N3", nx: 0.76, ny: 0.32, spectrumIndex: 1, charge: 45 },
+      { id: "N4", nx: 0.60, ny: 0.24, spectrumIndex: 4, charge: 60 },
+    ],
+    [
+      { id: "N1", nx: 0.18, ny: 0.56, spectrumIndex: 3, charge: 25 },
+      { id: "N2", nx: 0.42, ny: 0.28, spectrumIndex: 0, charge: 40 },
+      { id: "N3", nx: 0.72, ny: 0.52, spectrumIndex: 3, charge: 55 },
+      { id: "N4", nx: 0.80, ny: 0.28, spectrumIndex: 2, charge: 70 },
+    ],
   ];
 
-  // Level 2 advanced puzzle layout: more nodes, varied pigments, identical-charge pairs
-  const LEVEL_2_LAYOUT = [
-    { id: "N1", nx: 0.14, ny: 0.46, spectrumIndex: 0, charge: 40 },
-    { id: "N2", nx: 0.28, ny: 0.26, spectrumIndex: 1, charge: 55 },
-    { id: "N3", nx: 0.46, ny: 0.20, spectrumIndex: 2, charge: 70 },
-    { id: "N4", nx: 0.66, ny: 0.26, spectrumIndex: 3, charge: 50 },
-    { id: "N5", nx: 0.84, ny: 0.42, spectrumIndex: 4, charge: 55 },
-    { id: "N6", nx: 0.24, ny: 0.64, spectrumIndex: 3, charge: 40 },
-    { id: "N7", nx: 0.74, ny: 0.62, spectrumIndex: 2, charge: 65 },
+  // Multiple solvable puzzle variations for Level 2 (advanced, with identical-charge traps)
+  const LEVEL_2_VARIANTS = [
+    [
+      { id: "N1", nx: 0.14, ny: 0.46, spectrumIndex: 0, charge: 40 },
+      { id: "N2", nx: 0.28, ny: 0.26, spectrumIndex: 1, charge: 55 },
+      { id: "N3", nx: 0.46, ny: 0.20, spectrumIndex: 2, charge: 70 },
+      { id: "N4", nx: 0.66, ny: 0.26, spectrumIndex: 3, charge: 50 },
+      { id: "N5", nx: 0.84, ny: 0.42, spectrumIndex: 4, charge: 55 },
+      { id: "N6", nx: 0.24, ny: 0.64, spectrumIndex: 3, charge: 40 },
+      { id: "N7", nx: 0.74, ny: 0.62, spectrumIndex: 2, charge: 65 },
+    ],
+    [
+      { id: "N1", nx: 0.16, ny: 0.28, spectrumIndex: 2, charge: 30 },
+      { id: "N2", nx: 0.34, ny: 0.52, spectrumIndex: 0, charge: 45 },
+      { id: "N3", nx: 0.50, ny: 0.22, spectrumIndex: 4, charge: 60 },
+      { id: "N4", nx: 0.68, ny: 0.54, spectrumIndex: 1, charge: 30 },
+      { id: "N5", nx: 0.84, ny: 0.30, spectrumIndex: 3, charge: 75 },
+      { id: "N6", nx: 0.22, ny: 0.64, spectrumIndex: 1, charge: 60 },
+      { id: "N7", nx: 0.78, ny: 0.64, spectrumIndex: 2, charge: 80 },
+    ],
+    [
+      { id: "N1", nx: 0.15, ny: 0.54, spectrumIndex: 4, charge: 35 },
+      { id: "N2", nx: 0.30, ny: 0.24, spectrumIndex: 3, charge: 50 },
+      { id: "N3", nx: 0.48, ny: 0.44, spectrumIndex: 1, charge: 65 },
+      { id: "N4", nx: 0.64, ny: 0.22, spectrumIndex: 0, charge: 35 },
+      { id: "N5", nx: 0.82, ny: 0.48, spectrumIndex: 2, charge: 50 },
+      { id: "N6", nx: 0.34, ny: 0.64, spectrumIndex: 2, charge: 75 },
+      { id: "N7", nx: 0.72, ny: 0.64, spectrumIndex: 4, charge: 85 },
+    ],
   ];
 
   function getCurrentLevelLayout() {
-    return state.level >= 2 ? LEVEL_2_LAYOUT : LEVEL_1_LAYOUT;
+    const pool = state.level >= 2 ? LEVEL_2_VARIANTS : LEVEL_1_VARIANTS;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   function getCurrentBridgesTotal() {
