@@ -61,8 +61,18 @@
           <button id="home-btn" class="hud-btn hud-btn-home" type="button" aria-label="Return to home screen">Home</button>
         </div>
       </header>
+      <aside id="node-info-card" class="node-info-card hidden" aria-live="polite">
+        <div class="node-info-header">
+          <span id="info-node-swatch" class="node-swatch"></span>
+          <strong id="info-node-id">N1</strong>
+          <button id="deselect-node-btn" class="node-close-btn" type="button" aria-label="Deselect node">&times;</button>
+        </div>
+        <div class="node-info-row">Pigment: <strong id="info-node-pigment">Emerald</strong></div>
+        <div class="node-info-row">Charge: <strong id="info-node-charge">40</strong></div>
+        <div class="node-info-row">Status: <strong id="info-node-status">Unlinked</strong></div>
+      </aside>
       <div class="hud-hint">
-        Click a node to select &bull; Press <strong>Space</strong> or click <strong>Shift</strong> to change pigment
+        Click a node to select (click again or empty space to deselect) &bull; Press <strong>Space</strong> or <strong>Shift</strong> to change pigment
       </div>
     </div>
   </div>

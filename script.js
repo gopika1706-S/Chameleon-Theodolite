@@ -11,6 +11,13 @@
   const shiftBtn = document.getElementById("shift-btn");
   const restartBtn = document.getElementById("restart-btn");
   const homeBtn = document.getElementById("home-btn");
+  const nodeInfoCard = document.getElementById("node-info-card");
+  const infoNodeSwatch = document.getElementById("info-node-swatch");
+  const infoNodeId = document.getElementById("info-node-id");
+  const infoNodePigment = document.getElementById("info-node-pigment");
+  const infoNodeCharge = document.getElementById("info-node-charge");
+  const infoNodeStatus = document.getElementById("info-node-status");
+  const deselectNodeBtn = document.getElementById("deselect-node-btn");
   const startScreenEl = document.getElementById("start-screen");
   const uiOverlayEl = document.getElementById("ui-overlay");
   const playBtn = document.getElementById("play-btn");
@@ -561,17 +568,20 @@
         ctx.restore();
       }
 
-      // Selection / connection outer ring
+      // Selection / connection outer glowing border
       if (isSelected || node.connected) {
-        ctx.strokeStyle = isSelected ? "#ffffff" : displayColor;
-        ctx.lineWidth = isSelected ? 3.5 : 2.5;
-        ctx.globalAlpha = isSelected ? 0.95 : 0.7;
-        ctx.setLineDash(node.connected ? [] : [6, 5]);
+        ctx.save();
+        ctx.strokeStyle = isSelected ? "#ffd166" : displayColor;
+        ctx.shadowColor = isSelected ? "#ffd166" : displayColor;
+        ctx.shadowBlur = isSelected ? 22 : 10;
+        ctx.lineWidth = isSelected ? 4 : 2.5;
+        ctx.globalAlpha = isSelected ? 0.98 : 0.72;
+        ctx.setLineDash(node.connected ? [] : [7, 5]);
         ctx.beginPath();
         ctx.arc(0, 0, r + 9, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.globalAlpha = 1;
+        ctx.restore();
       }
 
       // Glowing node body
@@ -778,6 +788,27 @@
     requestAnimationFrame(loop);
   }
 
+  function updateNodeInfoCard() {
+    if (!nodeInfoCard) return;
+    const node = state.nodes.find((n) => n.id === state.selectedNodeId);
+    if (!node || !state.started) {
+      nodeInfoCard.classList.add("hidden");
+      return;
+    }
+    nodeInfoCard.classList.remove("hidden");
+    if (infoNodeSwatch) {
+      infoNodeSwatch.style.background = node.color;
+      infoNodeSwatch.style.color = node.color;
+    }
+    if (infoNodeId) infoNodeId.textContent = node.id;
+    if (infoNodePigment) {
+      infoNodePigment.textContent = node.pigment;
+      infoNodePigment.style.color = node.color;
+    }
+    if (infoNodeCharge) infoNodeCharge.textContent = String(node.charge);
+    if (infoNodeStatus) infoNodeStatus.textContent = node.connected ? "Linked" : "Unlinked";
+  }
+
   function updateHUD() {
     if (hudLevelEl) hudLevelEl.textContent = String(state.level);
     if (hudScoreEl) hudScoreEl.textContent = String(state.score);
@@ -788,6 +819,7 @@
       spectrumNameEl.textContent = current.name;
       spectrumNameEl.style.color = current.color;
     }
+    updateNodeInfoCard();
   }
 
   function startGame() {
@@ -824,16 +856,26 @@
   canvas.addEventListener("pointermove", (e) => {
     if (state.started) updatePointer(e.clientX, e.clientY);
   });
+  function deselectNode() {
+    state.selectedNodeId = null;
+    state.status = "Playing";
+    updateHUD();
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.started) return;
     updatePointer(e.clientX, e.clientY);
     const clickedNode = findNodeAt(state.pointerX, state.pointerY);
     if (clickedNode) {
-      state.selectedNodeId = clickedNode.id;
-      state.spectrumIndex = clickedNode.spectrumIndex;
-      state.pulse = 1;
-      state.status = `Selected ${clickedNode.id} (${clickedNode.pigment}, Charge ${clickedNode.charge})`;
-      updateHUD();
+      if (state.selectedNodeId === clickedNode.id) {
+        deselectNode();
+      } else {
+        state.selectedNodeId = clickedNode.id;
+        state.spectrumIndex = clickedNode.spectrumIndex;
+        state.pulse = 1;
+        state.status = `Selected ${clickedNode.id} (${clickedNode.pigment}, Charge ${clickedNode.charge})`;
+        updateHUD();
+      }
     } else {
       state.selectedNodeId = null;
       cycleSpectrum();
@@ -841,6 +883,10 @@
       updateHUD();
     }
   });
+
+  if (deselectNodeBtn) {
+    deselectNodeBtn.addEventListener("click", deselectNode);
+  }
 
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
