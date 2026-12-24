@@ -4,6 +4,12 @@
 
   const spectrumNameEl = document.getElementById("spectrum-name");
   const angleEl = document.getElementById("theodolite-angle");
+  const startScreenEl = document.getElementById("start-screen");
+  const uiOverlayEl = document.getElementById("ui-overlay");
+  const playBtn = document.getElementById("play-btn");
+  const instructionsBtn = document.getElementById("instructions-btn");
+  const instructionsModal = document.getElementById("instructions-modal");
+  const closeInstructionsBtn = document.getElementById("close-instructions-btn");
 
   const SPECTRUMS = [
     { name: "Emerald", color: "#2ee6a6", glow: "rgba(46, 230, 166, 0.45)" },
@@ -21,6 +27,7 @@
     pointerY: window.innerHeight * 0.35,
     angle: -0.45,
     spectrumIndex: 0,
+    started: false,
     time: 0,
     pulse: 0,
     spores: [],
@@ -278,12 +285,44 @@
     requestAnimationFrame(loop);
   }
 
+  function startGame() {
+    state.started = true;
+    state.pulse = 1;
+    if (startScreenEl) startScreenEl.classList.add("hidden");
+    if (instructionsModal) instructionsModal.classList.add("hidden");
+    if (uiOverlayEl) uiOverlayEl.classList.remove("hidden");
+  }
+
   window.addEventListener("resize", resize);
-  canvas.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY));
+  canvas.addEventListener("pointermove", (e) => {
+    if (state.started) updatePointer(e.clientX, e.clientY);
+  });
   canvas.addEventListener("pointerdown", (e) => {
+    if (!state.started) return;
     updatePointer(e.clientX, e.clientY);
     cycleSpectrum();
   });
+
+  if (playBtn) {
+    playBtn.addEventListener("click", startGame);
+  }
+  if (instructionsBtn && instructionsModal) {
+    instructionsBtn.addEventListener("click", () => {
+      instructionsModal.classList.remove("hidden");
+    });
+  }
+  if (closeInstructionsBtn && instructionsModal) {
+    closeInstructionsBtn.addEventListener("click", () => {
+      instructionsModal.classList.add("hidden");
+    });
+  }
+  if (instructionsModal) {
+    instructionsModal.addEventListener("click", (e) => {
+      if (e.target === instructionsModal) {
+        instructionsModal.classList.add("hidden");
+      }
+    });
+  }
 
   resize();
   requestAnimationFrame(loop);

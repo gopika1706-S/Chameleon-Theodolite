@@ -9,9 +9,42 @@
 <body>
   <div id="game-container">
     <canvas id="game-canvas" aria-label="Chameleon Theodolite game canvas"></canvas>
-    <div id="ui-overlay">
+
+    <!-- Start Screen Overlay -->
+    <section id="start-screen" class="overlay-screen" aria-label="Start Screen">
+      <div class="ambient-orb orb-emerald"></div>
+      <div class="ambient-orb orb-magenta"></div>
+      <div class="ambient-orb orb-cyan"></div>
+
+      <div class="start-card">
+        <span class="eyebrow-tag">Chromatic Canopy Expedition</span>
+        <h1 class="hero-title">CHAMELEON THEODOLITE</h1>
+        <p class="hero-subtitle">Align the living prism, bend jungle light, and triangulate hidden relics across the glowing canopy.</p>
+
+        <div class="start-actions">
+          <button id="play-btn" class="btn btn-play" type="button">PLAY</button>
+          <button id="instructions-btn" class="btn btn-secondary" type="button">INSTRUCTIONS</button>
+        </div>
+      </div>
+
+      <!-- Instructions Modal -->
+      <div id="instructions-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+        <div class="modal-card">
+          <h2 id="instructions-title" class="modal-title">How to Play</h2>
+          <ul class="instructions-list">
+            <li><strong>Aim the Theodolite:</strong> Move your mouse or drag on touchscreens to rotate the prism lens.</li>
+            <li><strong>Shift Spectrum:</strong> Click or tap anywhere to pulse the prism and cycle through Emerald, Cyan, Magenta, Amber, and Violet beams.</li>
+            <li><strong>Read the Angle:</strong> Track your live elevation angle in the top-right HUD to line up precise sightlines.</li>
+          </ul>
+          <button id="close-instructions-btn" class="btn btn-secondary" type="button">BACK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Game HUD -->
+    <div id="ui-overlay" class="hidden">
       <header class="hud-bar">
-        <h1 class="game-title">Chameleon Theodolite</h1>
+        <h1 class="game-title">CHAMELEON THEODOLITE</h1>
         <div class="hud-stats">
           <span class="hud-badge">Spectrum: <strong id="spectrum-name">Emerald</strong></span>
           <span class="hud-badge">Angle: <strong id="theodolite-angle">0°</strong></span>
