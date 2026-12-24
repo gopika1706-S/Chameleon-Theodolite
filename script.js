@@ -93,12 +93,31 @@
   };
 
   // Level 1 beginner tutorial layout: fewer nodes, calm spacing, no identical-charge trap
-  const LEVEL_NODE_LAYOUTS = [
+  const LEVEL_1_LAYOUT = [
     { id: "N1", nx: 0.22, ny: 0.44, spectrumIndex: 0, charge: 20 },
     { id: "N2", nx: 0.46, ny: 0.30, spectrumIndex: 1, charge: 35 },
     { id: "N3", nx: 0.74, ny: 0.42, spectrumIndex: 0, charge: 50 },
     { id: "N4", nx: 0.56, ny: 0.58, spectrumIndex: 3, charge: 65 },
   ];
+
+  // Level 2 advanced puzzle layout: more nodes, varied pigments, identical-charge pairs
+  const LEVEL_2_LAYOUT = [
+    { id: "N1", nx: 0.14, ny: 0.46, spectrumIndex: 0, charge: 40 },
+    { id: "N2", nx: 0.28, ny: 0.26, spectrumIndex: 1, charge: 55 },
+    { id: "N3", nx: 0.46, ny: 0.20, spectrumIndex: 2, charge: 70 },
+    { id: "N4", nx: 0.66, ny: 0.26, spectrumIndex: 3, charge: 50 },
+    { id: "N5", nx: 0.84, ny: 0.42, spectrumIndex: 4, charge: 55 },
+    { id: "N6", nx: 0.24, ny: 0.64, spectrumIndex: 3, charge: 40 },
+    { id: "N7", nx: 0.74, ny: 0.62, spectrumIndex: 2, charge: 65 },
+  ];
+
+  function getCurrentLevelLayout() {
+    return state.level >= 2 ? LEVEL_2_LAYOUT : LEVEL_1_LAYOUT;
+  }
+
+  function getCurrentBridgesTotal() {
+    return state.level >= 2 ? 4 : 2;
+  }
 
   function hexToRgb(hex) {
     const clean = hex.replace("#", "");
@@ -151,7 +170,9 @@
   }
 
   function initNodes() {
-    state.nodes = LEVEL_NODE_LAYOUTS.map((def) => {
+    const layout = getCurrentLevelLayout();
+    state.bridgesTotal = getCurrentBridgesTotal();
+    state.nodes = layout.map((def) => {
       const palette = SPECTRUMS[def.spectrumIndex];
       const rgb = hexToRgb(palette.color);
       return {
@@ -870,11 +891,12 @@
 
   function drawPredatorEyes(dt) {
     const { time } = state;
+    const speedMult = state.level >= 2 ? 1.85 : 1;
 
     for (const eyes of state.predatorEyes) {
       // Smoothly cycle between hidden/sleeping and active/watching
-      const wave = Math.sin(time * eyes.cycleSpeed + eyes.phase);
-      const targetActive = wave > 0.35;
+      const wave = Math.sin(time * eyes.cycleSpeed * speedMult + eyes.phase);
+      const targetActive = state.level >= 2 ? wave > 0.05 : wave > 0.35;
       eyes.active = targetActive;
       const targetOpen = targetActive ? 1 : 0;
       eyes.openness += (targetOpen - eyes.openness) * Math.min(1, dt * 4);
