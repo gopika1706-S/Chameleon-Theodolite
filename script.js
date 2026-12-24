@@ -57,6 +57,10 @@
     plants: [],
     nodes: [],
     selectedNodeId: null,
+    aimAngle: -0.35,
+    isDragging: false,
+    keysHeld: new Set(),
+    targetNodeId: null,
   };
 
   const LEVEL_NODE_LAYOUTS = [
@@ -628,6 +632,95 @@
     }
   }
 
+  function drawLaserPreview(dt) {
+    if (!state.started || !state.selectedNodeId) {
+      state.targetNodeId = null;
+      return;
+    }
+
+    const origin = state.nodes.find((n) => n.id === state.selectedNodeId);
+    if (!origin) {
+      state.targetNodeId = null;
+      return;
+    }
+
+    // Rotate laser smoothly with arrow keys
+    const turnSpeed = 2.0; // radians/sec
+    if (state.keysHeld.has("ArrowLeft") || state.keysHeld.has("ArrowUp")) {
+      state.aimAngle -= turnSpeed * dt;
+    }
+    if (state.keysHeld.has("ArrowRight") || state.keysHeld.has("ArrowDown")) {
+      state.aimAngle += turnSpeed * dt;
+    }
+
+    const dirX = Math.cos(state.aimAngle);
+    const dirY = Math.sin(state.aimAngle);
+    const maxLen = Math.hypot(state.width, state.height);
+
+    // Ray-circle intersection check to find first node along preview beam
+    let hitNode = null;
+    let closestDist = maxLen;
+
+    for (const other of state.nodes) {
+      if (other.id === origin.id) continue;
+      const fx = other.x - origin.x;
+      const fy = other.y - origin.y;
+      const proj = fx * dirX + fy * dirY;
+      if (proj <= 0) continue;
+
+      const perpSq = fx * fx + fy * fy - proj * proj;
+      const hitRadius = other.radius + 10;
+      if (perpSq <= hitRadius * hitRadius && proj < closestDist) {
+        closestDist = proj;
+        hitNode = other;
+      }
+    }
+
+    state.targetNodeId = hitNode ? hitNode.id : null;
+    const endX = hitNode ? hitNode.x : origin.x + dirX * Math.min(maxLen, 360);
+    const endY = hitNode ? hitNode.y : origin.y + dirY * Math.min(maxLen, 360);
+    const color = rgbString(origin.currentRgb, 1);
+
+    ctx.save();
+    // Soft outer glow
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 16;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = hitNode ? 6 : 4;
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    // Animated dashed laser preview core
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -state.time * 60;
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Target reticle at end of preview
+    ctx.strokeStyle = hitNode ? "#ffd166" : color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(endX, endY, hitNode ? hitNode.radius + 14 : 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Update angle readout in HUD to show laser aim angle
+    if (angleEl) {
+      const deg = Math.round((-state.aimAngle * 180) / Math.PI);
+      angleEl.textContent = `${deg}°`;
+    }
+  }
+
   function findNodeAt(x, y) {
     for (let i = state.nodes.length - 1; i >= 0; i--) {
       const n = state.nodes[i];
@@ -783,6 +876,7 @@
     drawPlantsAndFlowers();
     drawSpores(dt);
     drawTheodolite(current);
+    drawLaserPreview(dt);
     drawNodes(dt);
 
     requestAnimationFrame(loop);
@@ -854,35 +948,52 @@
 
   window.addEventListener("resize", resize);
   canvas.addEventListener("pointermove", (e) => {
-    if (state.started) updatePointer(e.clientX, e.clientY);
+    if (!state.started) return;
+    updatePointer(e.clientX, e.clientY);
+    if (state.isDragging && state.selectedNodeId) {
+      const origin = state.nodes.find((n) => n.id === state.selectedNodeId);
+      if (origin) {
+        state.aimAngle = Math.atan2(state.pointerY - origin.y, state.pointerX - origin.x);
+      }
+    }
   });
-  function deselectNode() {
-    state.selectedNodeId = null;
-    state.status = "Playing";
-    updateHUD();
-  }
-
+  window.addEventListener("pointerup", () => {
+    state.isDragging = false;
+  });
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.started) return;
     updatePointer(e.clientX, e.clientY);
     const clickedNode = findNodeAt(state.pointerX, state.pointerY);
     if (clickedNode) {
       if (state.selectedNodeId === clickedNode.id) {
-        deselectNode();
+        state.isDragging = true;
       } else {
         state.selectedNodeId = clickedNode.id;
         state.spectrumIndex = clickedNode.spectrumIndex;
+        state.isDragging = true;
         state.pulse = 1;
         state.status = `Selected ${clickedNode.id} (${clickedNode.pigment}, Charge ${clickedNode.charge})`;
         updateHUD();
       }
+    } else if (state.selectedNodeId) {
+      const origin = state.nodes.find((n) => n.id === state.selectedNodeId);
+      if (origin) {
+        state.aimAngle = Math.atan2(state.pointerY - origin.y, state.pointerX - origin.x);
+        state.isDragging = true;
+      }
     } else {
-      state.selectedNodeId = null;
       cycleSpectrum();
       state.status = "Playing";
       updateHUD();
     }
   });
+
+  function deselectNode() {
+    state.selectedNodeId = null;
+    state.targetNodeId = null;
+    state.status = "Playing";
+    updateHUD();
+  }
 
   if (deselectNodeBtn) {
     deselectNodeBtn.addEventListener("click", deselectNode);
@@ -895,10 +1006,18 @@
     shiftBtn.addEventListener("click", shiftSelectedNodePigment);
   }
   window.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && state.started) {
+    if (!state.started) return;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.code)) {
+      e.preventDefault();
+      state.keysHeld.add(e.code);
+    }
+    if (e.code === "Space") {
       e.preventDefault();
       shiftSelectedNodePigment();
     }
+  });
+  window.addEventListener("keyup", (e) => {
+    state.keysHeld.delete(e.code);
   });
   if (restartBtn) {
     restartBtn.addEventListener("click", restartGame);
