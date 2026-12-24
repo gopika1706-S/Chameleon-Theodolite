@@ -1768,4 +1768,65 @@
       updatePowerUI();
       updateHUD();
     });
-  }})();
+  }
+  // Settings & localStorage Progress Saving
+  const SAVE_KEY = "chameleonTheodoliteSave";
+  const settingsBtn = document.getElementById("settings-btn");
+  const settingsModal = document.getElementById("settings-modal");
+  const closeSettingsBtn = document.getElementById("close-settings-btn");
+  const settingVolumeEl = document.getElementById("setting-volume");
+  const settingHighscoreEl = document.getElementById("setting-highscore");
+  const settingUnlockedEl = document.getElementById("setting-unlocked");
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.achievements)) {
+        state.achievements = saved.achievements;
+      }
+      if (settingHighscoreEl) settingHighscoreEl.textContent = String(saved.highScore || 0);
+      if (settingUnlockedEl) settingUnlockedEl.textContent = String(saved.unlockedLevel || 1);
+      if (typeof saved.volume === "number" && settingVolumeEl) {
+        settingVolumeEl.value = String(saved.volume);
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  function saveProgress() {
+    try {
+      const prev = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      const next = {
+        highScore: Math.max(prev.highScore || 0, state.score || 0),
+        unlockedLevel: Math.max(prev.unlockedLevel || 1, state.level || 1),
+        achievements: Array.from(new Set([...(prev.achievements || []), ...(state.achievements || [])])),
+        volume: settingVolumeEl ? Number(settingVolumeEl.value) : 0.6,
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(next));
+      if (settingHighscoreEl) settingHighscoreEl.textContent = String(next.highScore);
+      if (settingUnlockedEl) settingUnlockedEl.textContent = String(next.unlockedLevel);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  if (settingsBtn && settingsModal) {
+    settingsBtn.addEventListener("click", () => {
+      saveProgress();
+      loadProgress();
+      settingsModal.classList.remove("hidden");
+    });
+  }
+  if (closeSettingsBtn && settingsModal) {
+    closeSettingsBtn.addEventListener("click", () => {
+      saveProgress();
+      settingsModal.classList.add("hidden");
+    });
+  }
+  if (settingVolumeEl) {
+    settingVolumeEl.addEventListener("input", saveProgress);
+  }
+  loadProgress();})();
