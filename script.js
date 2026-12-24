@@ -30,6 +30,8 @@
   const warningBannerEl = document.getElementById("warning-banner");
   const tutorialBannerEl = document.getElementById("tutorial-banner");
   const tutorialTextEl = document.getElementById("tutorial-text");
+  const skipTutorialBtn = document.getElementById("skip-tutorial-btn");
+  const replayTutorialBtn = document.getElementById("replay-tutorial-btn");
   const startScreenEl = document.getElementById("start-screen");
   const levelCompleteScreenEl = document.getElementById("level-complete-screen");
   const completeTitleEl = document.getElementById("complete-title");
@@ -66,7 +68,7 @@
     bridgesCompleted: 0,
     bridgesTotal: 2,
     status: "Playing",
-    tutorialStep: 0, // 0: select, 1: shift, 2: aim, 3: link, 4: complete
+    tutorialStep: 0, tutorialSkipped: false, // 0: select, 1: shift, 2: aim, 3: link, 4: complete
     hasShifted: false,
     hasAimed: false,
     shiftCount: 0,
@@ -1331,7 +1333,10 @@
 
   function updateTutorialGuide() {
     if (!tutorialBannerEl || !tutorialTextEl) return;
-    if (!state.started) {
+    if (shiftBtn) shiftBtn.classList.remove("tutorial-highlight");
+    if (linkBtn) linkBtn.classList.remove("tutorial-highlight");
+
+    if (!state.started || state.tutorialSkipped) {
       tutorialBannerEl.classList.add("hidden");
       return;
     }
@@ -1361,16 +1366,34 @@
     } else if (state.hasAimed && state.targetNodeId) {
       step = 3;
       message = "Step 4/4: Press Enter or click Link to build your glowing laser bridge!";
+      if (linkBtn) linkBtn.classList.add("tutorial-highlight");
     } else if (state.hasShifted && state.selectedNodeId) {
       step = 2;
       message = "Step 3/4: Drag with your mouse or hold Arrow keys to aim at another node.";
     } else if (state.selectedNodeId) {
       step = 1;
       message = "Step 2/4: Press Space or click Shift to change the node's pigment colour.";
+      if (shiftBtn) shiftBtn.classList.add("tutorial-highlight");
     }
 
     state.tutorialStep = step;
     tutorialTextEl.textContent = message;
+  }
+
+  if (skipTutorialBtn) {
+    skipTutorialBtn.addEventListener("click", () => {
+      state.tutorialSkipped = true;
+      updateTutorialGuide();
+    });
+  }
+  if (replayTutorialBtn) {
+    replayTutorialBtn.addEventListener("click", () => {
+      state.tutorialSkipped = false;
+      state.hasShifted = false;
+      state.hasAimed = false;
+      state.tutorialStep = 0;
+      updateTutorialGuide();
+    });
   }
 
   function updateDangerMeter(dt) {
