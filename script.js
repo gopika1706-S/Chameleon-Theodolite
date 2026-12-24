@@ -15,6 +15,7 @@
   const gameOverLevelEl = document.getElementById("gameover-level");
   const gameOverRetryBtn = document.getElementById("gameover-retry-btn");
   const gameOverHomeBtn = document.getElementById("gameover-home-btn");
+  const soundBtn = document.getElementById("sound-btn");
   const linkBtn = document.getElementById("link-btn");
   const shiftBtn = document.getElementById("shift-btn");
   const restartBtn = document.getElementById("restart-btn");
@@ -34,6 +35,7 @@
   const completeTitleEl = document.getElementById("complete-title");
   const completeScoreEl = document.getElementById("complete-score");
   const completeBridgesEl = document.getElementById("complete-bridges");
+  const completeAchievementsEl = document.getElementById("complete-achievements");
   const nextLevelBtn = document.getElementById("next-level-btn");
   const replayLevelBtn = document.getElementById("replay-level-btn");
   const uiOverlayEl = document.getElementById("ui-overlay");
@@ -67,6 +69,8 @@
     tutorialStep: 0, // 0: select, 1: shift, 2: aim, 3: link, 4: complete
     hasShifted: false,
     hasAimed: false,
+    shiftCount: 0,
+    achievements: [],
     time: 0,
     pulse: 0,
     spores: [],
@@ -85,18 +89,6 @@
     burstParticles: [],
     predatorEyes: [],
     predatorEyes: [],
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
 
   // Level 1 beginner tutorial layout: fewer nodes, calm spacing, no identical-charge trap
@@ -133,47 +125,11 @@
       r: (num >> 16) & 255,
       g: (num >> 8) & 255,
       b: num & 255,
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function rgbString(rgb, alpha = 1) {
     return `rgba(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}, ${alpha})`;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function initNodes() {
@@ -198,45 +154,9 @@
         shiftFlash: 0,
         charge: def.charge,
         connected: false,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
     state.selectedNodeId = null;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function shiftSelectedNodePigment() {
@@ -246,18 +166,6 @@
       state.status = "Select a node first";
       updateHUD();
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     node.spectrumIndex = (node.spectrumIndex + 1) % SPECTRUMS.length;
@@ -270,22 +178,15 @@
 
     state.spectrumIndex = node.spectrumIndex;
     state.hasShifted = true;
+    state.shiftCount += 1;
+    if (state.shiftCount >= 3) {
+      unlockAchievement("Colour Master");
+    }
     state.danger = Math.max(0, state.danger - 5);
     state.pulse = 1;
+    playShiftSound();
     state.status = `Shifted ${node.id} → ${node.pigment}`;
     updateHUD();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function updateNodePositions() {
@@ -294,31 +195,7 @@
       node.x = node.nx * state.width;
       node.y = node.ny * state.height;
       node.radius = r;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function resize() {
@@ -335,45 +212,9 @@
     initJungleElements();
     if (state.nodes.length === 0) {
       initNodes();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   } else {
       updateNodePositions();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function initJungleElements() {
@@ -388,31 +229,7 @@
         vy: -8 - Math.random() * 18,
         phase: Math.random() * Math.PI * 2,
         color: palette.color,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
 
     const leafCount = Math.max(10, Math.floor(state.width / 110));
@@ -424,31 +241,7 @@
         swayOffset: Math.random() * Math.PI * 2,
         hue: 145 + Math.random() * 50,
         fromTop: i % 2 === 0,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
 
     // Ancient fantasy trees
@@ -464,31 +257,7 @@
         hue: 148 + Math.random() * 42,
         accent: SPECTRUMS[Math.floor(Math.random() * SPECTRUMS.length)].color,
         depth: 0.4 + Math.random() * 0.6,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
 
     // Hanging green vines
@@ -500,18 +269,6 @@
       swayOffset: Math.random() * Math.PI * 2,
       swaySpeed: 0.7 + Math.random() * 0.6,
       hue: 120 + Math.random() * 35,
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }));
 
     // Colourful foreground plants & ferns on cliff ledges
@@ -527,31 +284,7 @@
         blades: 4 + Math.floor(Math.random() * 4),
         hue: 135 + Math.random() * 165,
         swayOffset: Math.random() * Math.PI * 2,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
 
     // Glowing bioluminescent flowers along both ledges
@@ -570,74 +303,14 @@
         color: palette.color,
         glow: palette.glow,
         phase: Math.random() * Math.PI * 2,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function updatePointer(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     state.pointerX = clientX - rect.left;
     state.pointerY = clientY - rect.top;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function cycleSpectrum() {
@@ -647,62 +320,14 @@
     if (spectrumNameEl) {
       spectrumNameEl.textContent = current.name;
       spectrumNameEl.style.color = current.color;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function getOrigin() {
     return {
       x: state.width * 0.5,
       y: state.height * 0.72,
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   };
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawBackground(current) {
@@ -742,32 +367,8 @@
       ctx.lineTo(bx + 10, height * 0.85);
       ctx.closePath();
       ctx.fill();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     ctx.restore();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawTrees() {
@@ -803,31 +404,7 @@
       ctx.arc(tree.x, topY + tree.canopyRadius * 0.28, tree.canopyRadius * 0.52, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawChasms() {
@@ -883,18 +460,6 @@
     ctx.lineTo(width * 0.74, chasmY + 2);
     ctx.stroke();
     ctx.restore();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawPredatorEyes(dt) {
@@ -993,62 +558,14 @@
           ctx.ellipse(-6, 4, 6, 2.8, -0.45, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
         px = nx;
         py = ny;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
       ctx.stroke();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawPlantsAndFlowers() {
@@ -1072,32 +589,8 @@
         ctx.quadraticCurveTo(-len * 0.28, -len * 0.55, 0, 0);
         ctx.fill();
         ctx.restore();
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     // Glowing bioluminescent flowers
@@ -1135,18 +628,6 @@
           Math.PI * 2
         );
         ctx.fill();
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
       // Luminous center
@@ -1155,31 +636,7 @@
       ctx.arc(0, 0, f.petalRadius * 0.34, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawCanopyLeaves() {
@@ -1199,31 +656,7 @@
       ctx.quadraticCurveTo(-leaf.size * 0.55, dir * leaf.size * 0.45, 0, 0);
       ctx.fill();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawNodes(dt) {
@@ -1256,18 +689,6 @@
         ctx.arc(0, 0, rippleR, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
       // Selection / connection outer glowing border
@@ -1284,18 +705,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
       // Glowing node body
@@ -1339,67 +748,19 @@
       ctx.fillText(statusText, 0, r + 18);
 
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawLaserPreview(dt) {
     if (!state.started || !state.selectedNodeId) {
       state.targetNodeId = null;
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     const origin = state.nodes.find((n) => n.id === state.selectedNodeId);
     if (!origin) {
       state.targetNodeId = null;
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     // Rotate laser smoothly with arrow keys
@@ -1408,50 +769,14 @@
     if (state.keysHeld.has("ArrowLeft") || state.keysHeld.has("ArrowUp")) {
       state.aimAngle -= turnSpeed * dt;
       turnedWithKeys = true;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (state.keysHeld.has("ArrowRight") || state.keysHeld.has("ArrowDown")) {
       state.aimAngle += turnSpeed * dt;
       turnedWithKeys = true;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (turnedWithKeys && !state.hasAimed) {
       state.hasAimed = true;
       updateTutorialGuide();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     const dirX = Math.cos(state.aimAngle);
@@ -1474,31 +799,7 @@
       if (perpSq <= hitRadius * hitRadius && proj < closestDist) {
         closestDist = proj;
         hitNode = other;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     state.targetNodeId = hitNode ? hitNode.id : null;
@@ -1544,31 +845,7 @@
     if (angleEl) {
       const deg = Math.round((-state.aimAngle * 180) / Math.PI);
       angleEl.textContent = `${deg}°`;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   let audioCtx = null;
@@ -1576,50 +853,18 @@
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (audioCtx && audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     return audioCtx;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
+  let soundEnabled = true;
+  let musicIntervalId = null;
+
   function playTone(freq, duration, type = "sine", gainValue = 0.08, delay = 0) {
+    if (!soundEnabled) return;
     const ac = getAudioContext();
     if (!ac) return;
     const now = ac.currentTime + delay;
@@ -1634,18 +879,6 @@
     gain.connect(ac.destination);
     osc.start(now);
     osc.stop(now + duration + 0.02);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function playBridgeSound(matched) {
@@ -1653,93 +886,56 @@
       playTone(523.25, 0.28, "triangle", 0.09, 0);
       playTone(659.25, 0.3, "triangle", 0.08, 0.07);
       playTone(783.99, 0.38, "sine", 0.08, 0.14);
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   } else {
       playTone(440, 0.22, "sine", 0.08, 0);
       playTone(554.37, 0.28, "sine", 0.07, 0.08);
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function playLevelClearSound() {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       playTone(f, 0.45, "triangle", 0.09, i * 0.09);
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
+  }
+
+  function playSelectSound() {
+    playTone(587.33, 0.12, "sine", 0.06, 0);
+  }
+
+  function playShiftSound() {
+    playTone(392, 0.14, "triangle", 0.07, 0);
+    playTone(523.25, 0.18, "sine", 0.06, 0.06);
+  }
+
+  function startAmbientJungleMusic() {
+    if (musicIntervalId || !soundEnabled) return;
+    const notes = [196, 220, 261.63, 293.66, 329.63, 392];
+    let step = 0;
+    musicIntervalId = setInterval(() => {
+      if (!soundEnabled || !state.started) return;
+      const freq = notes[step % notes.length];
+      playTone(freq, 1.4, "sine", 0.018, 0);
+      if (step % 3 === 0) {
+        playTone(freq * 1.5, 1.1, "triangle", 0.01, 0.2);
+      }
+      step += 1;
+    }, 1400);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    if (soundBtn) {
+      soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+      soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+    }
+    if (soundEnabled && state.started) {
+      startAmbientJungleMusic();
+    }
   }
 
   function playInvalidSound() {
     playTone(190, 0.18, "sawtooth", 0.05, 0);
     playTone(150, 0.22, "sawtooth", 0.04, 0.08);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function spawnBridgeBurst(a, b, color, count = 22) {
@@ -1758,44 +954,8 @@
         color: i % 3 === 0 ? "#ffffff" : color,
         life: 1,
         decay: 0.9 + Math.random() * 0.6,
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawBurstParticles(dt) {
@@ -1809,18 +969,6 @@
       if (p.life <= 0) {
         state.burstParticles.splice(i, 1);
         continue;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
       ctx.save();
       ctx.globalAlpha = p.life;
@@ -1831,31 +979,7 @@
       ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   let warningTimeoutId = null;
@@ -1871,31 +995,7 @@
     clearTimeout(warningTimeoutId);
     warningTimeoutId = setTimeout(() => {
       warningBannerEl.classList.add("hidden");
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }, 3000);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function buildLaserBridge() {
@@ -1903,18 +1003,6 @@
       state.status = "Select a node first";
       updateHUD();
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     const fromNode = state.nodes.find((n) => n.id === state.selectedNodeId);
@@ -1924,18 +1012,6 @@
       state.status = "Align laser with another node first";
       updateHUD();
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     const alreadyLinked = state.bridges.some(
@@ -1947,18 +1023,6 @@
       state.status = `${fromNode.id} and ${toNode.id} are already linked`;
       updateHUD();
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     // Core puzzle validation: identical charge values cannot share a laser rail
@@ -1970,18 +1034,6 @@
       state.pulse = 0.6;
       updateHUD();
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     const matched = fromNode.spectrumIndex === toNode.spectrumIndex;
@@ -1993,18 +1045,6 @@
       color: fromNode.color,
       matched,
       createdAt: state.time,
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
 
     fromNode.connected = true;
@@ -2017,54 +1057,25 @@
 
     state.bridgesCompleted = state.bridges.length;
     state.score += points;
+    if (state.bridgesCompleted === 1) {
+      unlockAchievement("First Bridge");
+    }
+    if (matched) {
+      unlockAchievement("Perfect Connection");
+    }
     state.danger = Math.max(0, state.danger - (matched ? 35 : 25));
     state.pulse = 1;
     if (state.bridgesCompleted >= state.bridgesTotal) {
+      state.score += 200; // Level completion bonus
       playLevelClearSound();
       state.status = `Level ${state.level} Complete! (${state.bridgesCompleted}/${state.bridgesTotal} bridges)`;
       showLevelComplete();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   } else {
       state.status = matched
         ? `Chromatic Bridge! ${fromNode.id} ↔ ${toNode.id} (+${points})`
         : `Bridge Built: ${fromNode.id} ↔ ${toNode.id} (+${points})`;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     updateHUD();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawBridges() {
@@ -2080,20 +1091,24 @@
       grad.addColorStop(0.5, bridge.matched ? "#ffffff" : bridge.color);
       grad.addColorStop(1, b.color);
 
+      // Beam activation flash right after creation
+      const age = Math.max(0, time - bridge.createdAt);
+      const activationBoost = age < 0.65 ? (1 - age / 0.65) : 0;
+
       ctx.save();
-      // Wide outer glow
+      // Wide outer chromatic glow
       ctx.strokeStyle = bridge.color;
       ctx.shadowColor = bridge.color;
-      ctx.shadowBlur = bridge.matched ? 28 : 18;
-      ctx.globalAlpha = 0.65;
-      ctx.lineWidth = bridge.matched ? 10 : 7;
+      ctx.shadowBlur = (bridge.matched ? 30 : 20) + activationBoost * 24;
+      ctx.globalAlpha = 0.6 + activationBoost * 0.3;
+      ctx.lineWidth = (bridge.matched ? 11 : 8) + activationBoost * 8;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
 
-      // Core laser beam
+      // Core straight laser beam
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
       ctx.strokeStyle = grad;
@@ -2103,42 +1118,29 @@
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
 
-      // Animated energy pulse traveling along bridge
-      const t = (time * 0.75 + bridge.createdAt) % 1;
-      const px = a.x + (b.x - a.x) * t;
-      const py = a.y + (b.y - a.y) * t;
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = bridge.color;
-      ctx.shadowBlur = 14;
+      // Bright white center filament for futuristic look
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = bridge.matched ? 1.8 : 1.2;
       ctx.beginPath();
-      ctx.arc(px, py, bridge.matched ? 5.5 : 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Dual counter-traveling energy particles along the bridge
+      for (let k = 0; k < 2; k++) {
+        const rawT = (time * (0.65 + k * 0.2) + bridge.createdAt + k * 0.5) % 1;
+        const t = k === 0 ? rawT : 1 - rawT;
+        const px = a.x + (b.x - a.x) * t;
+        const py = a.y + (b.y - a.y) * t;
+        ctx.fillStyle = k === 0 ? "#ffffff" : bridge.color;
+        ctx.shadowColor = bridge.color;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(px, py, bridge.matched ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function findNodeAt(x, y) {
@@ -2146,45 +1148,9 @@
       const n = state.nodes[i];
       if (Math.hypot(x - n.x, y - n.y) <= n.radius + 8) {
         return n;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     return null;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawSpores(dt) {
@@ -2197,18 +1163,6 @@
       if (s.y < -10) {
         s.y = height + 10;
         s.x = Math.random() * width;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
       if (s.x < -10) s.x = width + 10;
       if (s.x > width + 10) s.x = -10;
@@ -2223,31 +1177,7 @@
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function drawTheodolite(current) {
@@ -2259,18 +1189,6 @@
     const deg = Math.round((-state.angle * 180) / Math.PI);
     if (angleEl) {
       angleEl.textContent = `${deg}°`;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     const baseRadius = Math.min(state.width, state.height) * 0.085;
@@ -2306,18 +1224,6 @@
       ctx.arc(origin.x, origin.y, pulseR, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     // Theodolite tripod base
@@ -2349,18 +1255,6 @@
       ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
       ctx.lineTo(Math.cos(a) * clampedRadius, Math.sin(a) * clampedRadius);
       ctx.stroke();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
     // Rotating prism lens / chameleon eye
@@ -2385,18 +1279,6 @@
     ctx.arc(0, 0, clampedRadius * 0.28, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   let lastTime = performance.now();
@@ -2424,18 +1306,6 @@
     drawNodes(dt);
 
     requestAnimationFrame(loop);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function updateNodeInfoCard() {
@@ -2444,168 +1314,63 @@
     if (!node || !state.started) {
       nodeInfoCard.classList.add("hidden");
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     nodeInfoCard.classList.remove("hidden");
     if (infoNodeSwatch) {
       infoNodeSwatch.style.background = node.color;
       infoNodeSwatch.style.color = node.color;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (infoNodeId) infoNodeId.textContent = node.id;
     if (infoNodePigment) {
       infoNodePigment.textContent = node.pigment;
       infoNodePigment.style.color = node.color;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (infoNodeCharge) infoNodeCharge.textContent = String(node.charge);
     if (infoNodeStatus) infoNodeStatus.textContent = node.connected ? "Linked" : "Unlinked";
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function updateTutorialGuide() {
     if (!tutorialBannerEl || !tutorialTextEl) return;
-    if (!state.started || state.level !== 1) {
+    if (!state.started) {
       tutorialBannerEl.classList.add("hidden");
       return;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
-  }
+    }
 
     tutorialBannerEl.classList.remove("hidden");
+    const badgeEl = tutorialBannerEl.querySelector(".tutorial-badge");
+
+    if (state.level >= 2) {
+      if (badgeEl) badgeEl.textContent = "Level 2 Strategy";
+      if (state.bridgesCompleted >= state.bridgesTotal) {
+        tutorialTextEl.textContent = "Canopy Mastered! All laser bridges forged across the chasm.";
+      } else if (state.danger >= 65) {
+        tutorialTextEl.textContent = "High Danger! Link a valid bridge now (-25% danger, -35% if pigments match).";
+      } else {
+        tutorialTextEl.textContent = "Avoid identical charges (40↔40, 55↔55). Match pigments for bonus points & lower danger!";
+      }
+      return;
+    }
+
+    if (badgeEl) badgeEl.textContent = "Level 1 Tutorial";
     let step = 0;
     let message = "Step 1/4: Click any glowing node to select it.";
 
     if (state.bridgesCompleted >= state.bridgesTotal) {
       step = 4;
       message = "Tutorial Complete! Take your time exploring or press Restart to replay.";
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
-  } else if (state.hasAimed && state.targetNodeId) {
+    } else if (state.hasAimed && state.targetNodeId) {
       step = 3;
       message = "Step 4/4: Press Enter or click Link to build your glowing laser bridge!";
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
-  } else if (state.hasShifted && state.selectedNodeId) {
+    } else if (state.hasShifted && state.selectedNodeId) {
       step = 2;
       message = "Step 3/4: Drag with your mouse or hold Arrow keys to aim at another node.";
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
-  } else if (state.selectedNodeId) {
+    } else if (state.selectedNodeId) {
       step = 1;
       message = "Step 2/4: Press Space or click Shift to change the node's pigment colour.";
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
-  }
+    }
 
     state.tutorialStep = step;
     tutorialTextEl.textContent = message;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function updateDangerMeter(dt) {
@@ -2648,53 +1413,29 @@
     if (spectrumNameEl) {
       spectrumNameEl.textContent = current.name;
       spectrumNameEl.style.color = current.color;
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     updateNodeInfoCard();
     updateTutorialGuide();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
+  }
+
+  function unlockAchievement(name) {
+    if (!state.achievements.includes(name)) {
+      state.achievements.push(name);
+    }
   }
 
   function showLevelComplete() {
     if (!levelCompleteScreenEl) return;
+    unlockAchievement("Jungle Survivor");
     if (completeTitleEl) completeTitleEl.textContent = `Level ${state.level} Completed!`;
     if (completeScoreEl) completeScoreEl.textContent = String(state.score);
     if (completeBridgesEl) completeBridgesEl.textContent = `${state.bridgesCompleted} / ${state.bridgesTotal}`;
+    if (completeAchievementsEl) {
+      completeAchievementsEl.innerHTML = state.achievements
+        .map((name) => `<span class="achievement-pill">★ ${name}</span>`)
+        .join("");
+    }
     levelCompleteScreenEl.classList.remove("hidden");
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function goToNextLevel() {
@@ -2710,41 +1451,18 @@
     state.pulse = 1;
     initNodes();
     updateHUD();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function startGame() {
     state.started = true;
     state.status = "Playing";
     state.pulse = 1;
+    startAmbientJungleMusic();
     updateHUD();
     if (startScreenEl) startScreenEl.classList.add("hidden");
     if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
     if (instructionsModal) instructionsModal.classList.add("hidden");
     if (uiOverlayEl) uiOverlayEl.classList.remove("hidden");
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function restartGame() {
@@ -2762,18 +1480,6 @@
     if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
     initNodes();
     updateHUD();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   function goHome() {
@@ -2784,18 +1490,6 @@
     if (levelCompleteScreenEl) levelCompleteScreenEl.classList.add("hidden");
     if (instructionsModal) instructionsModal.classList.add("hidden");
     if (startScreenEl) startScreenEl.classList.remove("hidden");
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   window.addEventListener("resize", resize);
@@ -2809,72 +1503,12 @@
         if (!state.hasAimed) {
           state.hasAimed = true;
           updateTutorialGuide();
-          // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
   window.addEventListener("pointerup", () => {
     state.isDragging = false;
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.started) return;
@@ -2883,109 +1517,26 @@
     if (clickedNode) {
       if (state.selectedNodeId === clickedNode.id) {
         state.isDragging = true;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   } else {
         state.selectedNodeId = clickedNode.id;
         state.spectrumIndex = clickedNode.spectrumIndex;
         state.isDragging = true;
         state.pulse = 1;
+        playSelectSound();
         state.status = `Selected ${clickedNode.id} (${clickedNode.pigment}, Charge ${clickedNode.charge})`;
         updateHUD();
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   } else if (state.selectedNodeId) {
       const origin = state.nodes.find((n) => n.id === state.selectedNodeId);
       if (origin) {
         state.aimAngle = Math.atan2(state.pointerY - origin.y, state.pointerX - origin.x);
         state.isDragging = true;
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   } else {
       cycleSpectrum();
       state.status = "Playing";
       updateHUD();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
 
   function deselectNode() {
@@ -2996,34 +1547,10 @@
     state.hasAimed = false;
     state.status = "Playing";
     updateHUD();
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   if (deselectNodeBtn) {
     deselectNodeBtn.addEventListener("click", deselectNode);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   if (gameOverRetryBtn) {
@@ -3044,287 +1571,62 @@
   }
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (nextLevelBtn) {
     nextLevelBtn.addEventListener("click", goToNextLevel);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (replayLevelBtn) {
     replayLevelBtn.addEventListener("click", restartGame);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
+  }
+  if (soundBtn) {
+    soundBtn.addEventListener("click", toggleSound);
   }
   if (linkBtn) {
     linkBtn.addEventListener("click", buildLaserBridge);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (shiftBtn) {
     shiftBtn.addEventListener("click", shiftSelectedNodePigment);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   window.addEventListener("keydown", (e) => {
     if (!state.started) return;
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.code)) {
       e.preventDefault();
       state.keysHeld.add(e.code);
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (e.code === "Space") {
       e.preventDefault();
       shiftSelectedNodePigment();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
     if (e.code === "Enter") {
       e.preventDefault();
       buildLaserBridge();
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
   window.addEventListener("keyup", (e) => {
     state.keysHeld.delete(e.code);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
   if (restartBtn) {
     restartBtn.addEventListener("click", restartGame);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (homeBtn) {
     homeBtn.addEventListener("click", goHome);
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (instructionsBtn && instructionsModal) {
     instructionsBtn.addEventListener("click", () => {
       instructionsModal.classList.remove("hidden");
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (closeInstructionsBtn && instructionsModal) {
     closeInstructionsBtn.addEventListener("click", () => {
       instructionsModal.classList.add("hidden");
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
   if (instructionsModal) {
     instructionsModal.addEventListener("click", (e) => {
       if (e.target === instructionsModal) {
         instructionsModal.classList.add("hidden");
-        // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
-      // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   });
-    // Camouflage predator eyes hidden among the upper vines
-    const eyePairs = Math.max(3, Math.floor(state.width / 320));
-    state.predatorEyes = Array.from({ length: eyePairs }, (_, i) => ({
-      x: ((i + 0.5) / eyePairs) * state.width + (Math.random() - 0.5) * 60,
-      y: 38 + Math.random() * (state.height * 0.16),
-      spacing: 14 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      cycleSpeed: 0.35 + Math.random() * 0.25,
-      active: false,
-      openness: 0,
-      warningPulse: 0,
-    }));
   }
 
   resize();

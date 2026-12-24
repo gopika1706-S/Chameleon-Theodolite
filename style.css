@@ -258,6 +258,26 @@ body {
   color: var(--accent-gold);
 }
 
+.achievements-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 24px;
+  max-width: 480px;
+}
+
+.achievement-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #05201b;
+  background: linear-gradient(120deg, var(--accent-gold), var(--accent-emerald));
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.35);
+}
+
 .modal {
   position: fixed;
   inset: 0;
@@ -362,6 +382,16 @@ body {
 
 .hud-btn:active {
   transform: translateY(1px);
+}
+
+.hud-btn-sound {
+  border-color: rgba(168, 85, 247, 0.72);
+  color: #d8b4fe;
+}
+
+.hud-btn-sound:hover {
+  background: rgba(168, 85, 247, 0.2);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.4);
 }
 
 .hud-btn-link {
