@@ -64,6 +64,7 @@
     keysHeld: new Set(),
     targetNodeId: null,
     bridges: [],
+    burstParticles: [],
   };
 
   const LEVEL_NODE_LAYOUTS = [
@@ -725,6 +726,101 @@
     }
   }
 
+  let audioCtx = null;
+  function getAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = "sine", gainValue = 0.08, delay = 0) {
+    const ac = getAudioContext();
+    if (!ac) return;
+    const now = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainValue, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playBridgeSound(matched) {
+    if (matched) {
+      playTone(523.25, 0.28, "triangle", 0.09, 0);
+      playTone(659.25, 0.3, "triangle", 0.08, 0.07);
+      playTone(783.99, 0.38, "sine", 0.08, 0.14);
+    } else {
+      playTone(440, 0.22, "sine", 0.08, 0);
+      playTone(554.37, 0.28, "sine", 0.07, 0.08);
+    }
+  }
+
+  function playLevelClearSound() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playTone(f, 0.45, "triangle", 0.09, i * 0.09);
+    });
+  }
+
+  function playInvalidSound() {
+    playTone(190, 0.18, "sawtooth", 0.05, 0);
+    playTone(150, 0.22, "sawtooth", 0.04, 0.08);
+  }
+
+  function spawnBridgeBurst(a, b, color, count = 22) {
+    for (let i = 0; i < count; i++) {
+      const t = Math.random();
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 45 + Math.random() * 140;
+      state.burstParticles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 2 + Math.random() * 3.5,
+        color: i % 3 === 0 ? "#ffffff" : color,
+        life: 1,
+        decay: 0.9 + Math.random() * 0.6,
+      });
+    }
+  }
+
+  function drawBurstParticles(dt) {
+    for (let i = state.burstParticles.length - 1; i >= 0; i--) {
+      const p = state.burstParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) {
+        state.burstParticles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   let warningTimeoutId = null;
   function showWarning(message) {
     if (!warningBannerEl) return;
@@ -772,6 +868,7 @@
     if (fromNode.charge === toNode.charge) {
       const msg = `Invalid connection! ${fromNode.id} and ${toNode.id} both have Charge ${fromNode.charge}.`;
       showWarning(msg);
+      playInvalidSound();
       state.status = `Blocked: Identical Charge (${fromNode.charge})`;
       state.pulse = 0.6;
       updateHUD();
@@ -794,12 +891,20 @@
     fromNode.shiftFlash = 1;
     toNode.shiftFlash = 1;
 
+    spawnBridgeBurst(fromNode, toNode, fromNode.color, matched ? 32 : 20);
+    playBridgeSound(matched);
+
     state.bridgesCompleted = state.bridges.length;
     state.score += points;
     state.pulse = 1;
-    state.status = matched
-      ? `Chromatic Bridge! ${fromNode.id} ↔ ${toNode.id} (+${points})`
-      : `Bridge Built: ${fromNode.id} ↔ ${toNode.id} (+${points})`;
+    if (state.bridgesCompleted >= state.bridgesTotal) {
+      playLevelClearSound();
+      state.status = `Level ${state.level} Complete! (${state.bridgesCompleted}/${state.bridgesTotal} bridges)`;
+    } else {
+      state.status = matched
+        ? `Chromatic Bridge! ${fromNode.id} ↔ ${toNode.id} (+${points})`
+        : `Bridge Built: ${fromNode.id} ↔ ${toNode.id} (+${points})`;
+    }
     updateHUD();
   }
 
@@ -1009,6 +1114,7 @@
     drawSpores(dt);
     drawTheodolite(current);
     drawBridges();
+    drawBurstParticles(dt);
     drawLaserPreview(dt);
     drawNodes(dt);
 
