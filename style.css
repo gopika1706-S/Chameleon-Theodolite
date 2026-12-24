@@ -329,6 +329,16 @@ body {
   transform: translateY(1px);
 }
 
+.hud-btn-link {
+  border-color: rgba(46, 230, 166, 0.8);
+  color: var(--accent-emerald);
+}
+
+.hud-btn-link:hover {
+  background: rgba(46, 230, 166, 0.2);
+  box-shadow: 0 0 18px rgba(46, 230, 166, 0.45);
+}
+
 .hud-btn-shift {
   border-color: rgba(255, 79, 216, 0.72);
   color: var(--accent-magenta);

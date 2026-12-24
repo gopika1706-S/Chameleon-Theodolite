@@ -8,6 +8,7 @@
   const hudScoreEl = document.getElementById("hud-score");
   const hudBridgesEl = document.getElementById("hud-bridges");
   const hudStatusEl = document.getElementById("hud-status");
+  const linkBtn = document.getElementById("link-btn");
   const shiftBtn = document.getElementById("shift-btn");
   const restartBtn = document.getElementById("restart-btn");
   const homeBtn = document.getElementById("home-btn");
@@ -61,6 +62,7 @@
     isDragging: false,
     keysHeld: new Set(),
     targetNodeId: null,
+    bridges: [],
   };
 
   const LEVEL_NODE_LAYOUTS = [
@@ -721,6 +723,108 @@
     }
   }
 
+  function buildLaserBridge() {
+    if (!state.started || !state.selectedNodeId) {
+      state.status = "Select a node first";
+      updateHUD();
+      return;
+    }
+
+    const fromNode = state.nodes.find((n) => n.id === state.selectedNodeId);
+    const toNode = state.nodes.find((n) => n.id === state.targetNodeId);
+
+    if (!fromNode || !toNode || fromNode.id === toNode.id) {
+      state.status = "Align laser with another node first";
+      updateHUD();
+      return;
+    }
+
+    const alreadyLinked = state.bridges.some(
+      (b) =>
+        (b.fromId === fromNode.id && b.toId === toNode.id) ||
+        (b.fromId === toNode.id && b.toId === fromNode.id)
+    );
+    if (alreadyLinked) {
+      state.status = `${fromNode.id} and ${toNode.id} are already linked`;
+      updateHUD();
+      return;
+    }
+
+    const matched = fromNode.spectrumIndex === toNode.spectrumIndex;
+    const points = matched ? 150 : 100;
+
+    state.bridges.push({
+      fromId: fromNode.id,
+      toId: toNode.id,
+      color: fromNode.color,
+      matched,
+      createdAt: state.time,
+    });
+
+    fromNode.connected = true;
+    toNode.connected = true;
+    fromNode.shiftFlash = 1;
+    toNode.shiftFlash = 1;
+
+    state.bridgesCompleted = state.bridges.length;
+    state.score += points;
+    state.pulse = 1;
+    state.status = matched
+      ? `Chromatic Bridge! ${fromNode.id} ↔ ${toNode.id} (+${points})`
+      : `Bridge Built: ${fromNode.id} ↔ ${toNode.id} (+${points})`;
+    updateHUD();
+  }
+
+  function drawBridges() {
+    const { time } = state;
+
+    for (const bridge of state.bridges) {
+      const a = state.nodes.find((n) => n.id === bridge.fromId);
+      const b = state.nodes.find((n) => n.id === bridge.toId);
+      if (!a || !b) continue;
+
+      const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      grad.addColorStop(0, a.color);
+      grad.addColorStop(0.5, bridge.matched ? "#ffffff" : bridge.color);
+      grad.addColorStop(1, b.color);
+
+      ctx.save();
+      // Wide outer glow
+      ctx.strokeStyle = bridge.color;
+      ctx.shadowColor = bridge.color;
+      ctx.shadowBlur = bridge.matched ? 28 : 18;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = bridge.matched ? 10 : 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Core laser beam
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = bridge.matched ? 4.5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Animated energy pulse traveling along bridge
+      const t = (time * 0.75 + bridge.createdAt) % 1;
+      const px = a.x + (b.x - a.x) * t;
+      const py = a.y + (b.y - a.y) * t;
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = bridge.color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(px, py, bridge.matched ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function findNodeAt(x, y) {
     for (let i = state.nodes.length - 1; i >= 0; i--) {
       const n = state.nodes[i];
@@ -876,6 +980,7 @@
     drawPlantsAndFlowers();
     drawSpores(dt);
     drawTheodolite(current);
+    drawBridges();
     drawLaserPreview(dt);
     drawNodes(dt);
 
@@ -929,8 +1034,10 @@
   function restartGame() {
     state.score = 0;
     state.bridgesCompleted = 0;
+    state.bridges = [];
     state.spectrumIndex = 0;
     state.selectedNodeId = null;
+    state.targetNodeId = null;
     state.status = "Playing";
     state.pulse = 1;
     initNodes();
@@ -1002,6 +1109,9 @@
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
   }
+  if (linkBtn) {
+    linkBtn.addEventListener("click", buildLaserBridge);
+  }
   if (shiftBtn) {
     shiftBtn.addEventListener("click", shiftSelectedNodePigment);
   }
@@ -1014,6 +1124,10 @@
     if (e.code === "Space") {
       e.preventDefault();
       shiftSelectedNodePigment();
+    }
+    if (e.code === "Enter") {
+      e.preventDefault();
+      buildLaserBridge();
     }
   });
   window.addEventListener("keyup", (e) => {
