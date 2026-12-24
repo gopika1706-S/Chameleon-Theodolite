@@ -47,7 +47,49 @@
     vines: [],
     flowers: [],
     plants: [],
+    nodes: [],
+    selectedNodeId: null,
   };
+
+  const LEVEL_NODE_LAYOUTS = [
+    { id: "N1", nx: 0.16, ny: 0.42, spectrumIndex: 0, charge: 40 },
+    { id: "N2", nx: 0.30, ny: 0.28, spectrumIndex: 1, charge: 55 },
+    { id: "N3", nx: 0.50, ny: 0.22, spectrumIndex: 2, charge: 70 },
+    { id: "N4", nx: 0.70, ny: 0.28, spectrumIndex: 3, charge: 50 },
+    { id: "N5", nx: 0.84, ny: 0.42, spectrumIndex: 4, charge: 65 },
+    { id: "N6", nx: 0.22, ny: 0.62, spectrumIndex: 3, charge: 45 },
+    { id: "N7", nx: 0.78, ny: 0.62, spectrumIndex: 0, charge: 60 },
+  ];
+
+  function initNodes() {
+    state.nodes = LEVEL_NODE_LAYOUTS.map((def) => {
+      const palette = SPECTRUMS[def.spectrumIndex];
+      return {
+        id: def.id,
+        nx: def.nx,
+        ny: def.ny,
+        x: def.nx * state.width,
+        y: def.ny * state.height,
+        radius: Math.max(22, Math.min(30, Math.min(state.width, state.height) * 0.038)),
+        spectrumIndex: def.spectrumIndex,
+        pigment: palette.name,
+        color: palette.color,
+        glow: palette.glow,
+        charge: def.charge,
+        connected: false,
+      };
+    });
+    state.selectedNodeId = null;
+  }
+
+  function updateNodePositions() {
+    const r = Math.max(22, Math.min(30, Math.min(state.width, state.height) * 0.038));
+    for (const node of state.nodes) {
+      node.x = node.nx * state.width;
+      node.y = node.ny * state.height;
+      node.radius = r;
+    }
+  }
 
   function resize() {
     state.width = window.innerWidth;
@@ -61,6 +103,11 @@
 
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     initJungleElements();
+    if (state.nodes.length === 0) {
+      initNodes();
+    } else {
+      updateNodePositions();
+    }
   }
 
   function initJungleElements() {
@@ -440,6 +487,84 @@
     }
   }
 
+  function drawNodes() {
+    const { time } = state;
+
+    for (const node of state.nodes) {
+      const isSelected = node.id === state.selectedNodeId;
+      const pulse = 1 + Math.sin(time * 3 + node.charge) * (isSelected ? 0.09 : 0.04);
+      const r = node.radius * pulse;
+
+      ctx.save();
+      ctx.translate(node.x, node.y);
+
+      // Selection / connection outer ring
+      if (isSelected || node.connected) {
+        ctx.strokeStyle = isSelected ? "#ffffff" : node.color;
+        ctx.lineWidth = isSelected ? 3.5 : 2.5;
+        ctx.globalAlpha = isSelected ? 0.95 : 0.7;
+        ctx.setLineDash(node.connected ? [] : [6, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+
+      // Glowing node body
+      ctx.shadowColor = node.color;
+      ctx.shadowBlur = isSelected ? 28 : 16;
+      const bodyGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
+      bodyGrad.addColorStop(0, "#ffffff");
+      bodyGrad.addColorStop(0.28, node.color);
+      bodyGrad.addColorStop(1, "#071917");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp border
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = node.color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Charge value label inside node
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${Math.round(r * 0.62)}px "Segoe UI", system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(node.charge), 0, 1);
+
+      // Connection status badge below node
+      ctx.font = `600 10px "Segoe UI", system-ui, sans-serif`;
+      const statusText = node.connected ? "LINKED" : isSelected ? "SELECTED" : node.pigment.toUpperCase();
+      const textWidth = ctx.measureText(statusText).width + 10;
+      ctx.fillStyle = "rgba(4, 18, 16, 0.82)";
+      ctx.strokeStyle = isSelected ? "#ffd166" : node.color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-textWidth / 2, r + 10, textWidth, 16, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isSelected ? "#ffd166" : "rgba(240, 253, 249, 0.92)";
+      ctx.fillText(statusText, 0, r + 18);
+
+      ctx.restore();
+    }
+  }
+
+  function findNodeAt(x, y) {
+    for (let i = state.nodes.length - 1; i >= 0; i--) {
+      const n = state.nodes[i];
+      if (Math.hypot(x - n.x, y - n.y) <= n.radius + 8) {
+        return n;
+      }
+    }
+    return null;
+  }
+
   function drawSpores(dt) {
     const { width, height, time } = state;
 
@@ -585,6 +710,7 @@
     drawPlantsAndFlowers();
     drawSpores(dt);
     drawTheodolite(current);
+    drawNodes();
 
     requestAnimationFrame(loop);
   }
@@ -615,8 +741,10 @@
     state.score = 0;
     state.bridgesCompleted = 0;
     state.spectrumIndex = 0;
+    state.selectedNodeId = null;
     state.status = "Playing";
     state.pulse = 1;
+    initNodes();
     updateHUD();
   }
 
@@ -636,7 +764,19 @@
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.started) return;
     updatePointer(e.clientX, e.clientY);
-    cycleSpectrum();
+    const clickedNode = findNodeAt(state.pointerX, state.pointerY);
+    if (clickedNode) {
+      state.selectedNodeId = clickedNode.id;
+      state.spectrumIndex = clickedNode.spectrumIndex;
+      state.pulse = 1;
+      state.status = `Selected ${clickedNode.id} (${clickedNode.pigment}, Charge ${clickedNode.charge})`;
+      updateHUD();
+    } else {
+      state.selectedNodeId = null;
+      cycleSpectrum();
+      state.status = "Playing";
+      updateHUD();
+    }
   });
 
   if (playBtn) {
