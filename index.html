@@ -61,6 +61,25 @@
       </div>
     </section>
 
+    <!-- Game Over / Lose Screen Overlay -->
+    <section id="game-over-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="ambient-orb orb-magenta"></div>
+      <div class="start-card complete-card">
+        <span class="eyebrow-tag">Predator Alert</span>
+        <h2 id="gameover-title" class="hero-title complete-title">Spotted by the Canopy!</h2>
+        <p class="hero-subtitle">
+          The camouflage predators locked onto your trail as the danger meter reached 100%. Stay quick and keep forging valid bridges!
+        </p>
+        <div class="complete-score-box">
+          Score: <strong id="gameover-score">0</strong> &bull; Level: <strong id="gameover-level">1</strong>
+        </div>
+        <div class="start-actions">
+          <button id="gameover-retry-btn" class="btn btn-play" type="button">TRY AGAIN</button>
+          <button id="gameover-home-btn" class="btn btn-secondary" type="button">HOME</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Active Game HUD -->
     <div id="ui-overlay" class="hidden">
       <header class="hud-bar">
@@ -73,6 +92,13 @@
             <span class="hud-badge hud-status-badge">Status: <strong id="hud-status">Playing</strong></span>
             <span class="hud-badge">Spectrum: <strong id="spectrum-name">Emerald</strong></span>
             <span class="hud-badge">Angle: <strong id="theodolite-angle">0°</strong></span>
+            <span class="hud-badge hud-danger-badge">
+              Danger:
+              <span class="danger-track" aria-hidden="true">
+                <span id="danger-fill" class="danger-fill"></span>
+              </span>
+              <strong id="hud-danger">0%</strong>
+            </span>
           </div>
         </div>
         <div class="hud-actions">

@@ -425,6 +425,31 @@ body {
   border-color: rgba(255, 79, 216, 0.55);
 }
 
+.hud-danger-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: rgba(255, 77, 109, 0.55);
+}
+
+.danger-track {
+  display: inline-block;
+  width: 68px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.danger-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold), #ff4d6d);
+  transition: width 0.12s linear;
+}
+
 .hud-badge strong {
   color: var(--accent-gold);
   font-weight: 700;

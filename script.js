@@ -8,6 +8,13 @@
   const hudScoreEl = document.getElementById("hud-score");
   const hudBridgesEl = document.getElementById("hud-bridges");
   const hudStatusEl = document.getElementById("hud-status");
+  const hudDangerEl = document.getElementById("hud-danger");
+  const dangerFillEl = document.getElementById("danger-fill");
+  const gameOverScreenEl = document.getElementById("game-over-screen");
+  const gameOverScoreEl = document.getElementById("gameover-score");
+  const gameOverLevelEl = document.getElementById("gameover-level");
+  const gameOverRetryBtn = document.getElementById("gameover-retry-btn");
+  const gameOverHomeBtn = document.getElementById("gameover-home-btn");
   const linkBtn = document.getElementById("link-btn");
   const shiftBtn = document.getElementById("shift-btn");
   const restartBtn = document.getElementById("restart-btn");
@@ -263,6 +270,7 @@
 
     state.spectrumIndex = node.spectrumIndex;
     state.hasShifted = true;
+    state.danger = Math.max(0, state.danger - 5);
     state.pulse = 1;
     state.status = `Shifted ${node.id} → ${node.pigment}`;
     updateHUD();
@@ -2009,6 +2017,7 @@
 
     state.bridgesCompleted = state.bridges.length;
     state.score += points;
+    state.danger = Math.max(0, state.danger - (matched ? 35 : 25));
     state.pulse = 1;
     if (state.bridgesCompleted >= state.bridgesTotal) {
       playLevelClearSound();
@@ -2404,6 +2413,7 @@
     drawCanopyLeaves();
     drawVines();
     drawPredatorEyes(dt);
+    updateDangerMeter(dt);
     drawChasms();
     drawPlantsAndFlowers();
     drawSpores(dt);
@@ -2598,11 +2608,42 @@
     }));
   }
 
+  function updateDangerMeter(dt) {
+    if (!state.started || state.isGameOver || state.bridgesCompleted >= state.bridgesTotal) return;
+    const activeCount = state.predatorEyes.filter((e) => e.active).length;
+    if (activeCount > 0) {
+      const rate = state.level >= 2 ? 2.4 : 0.7;
+      state.danger = Math.min(100, state.danger + activeCount * rate * dt);
+    } else {
+      state.danger = Math.max(0, state.danger - 1.5 * dt);
+    }
+
+    const rounded = Math.round(state.danger);
+    if (hudDangerEl) hudDangerEl.textContent = `${rounded}%`;
+    if (dangerFillEl) dangerFillEl.style.width = `${rounded}%`;
+
+    if (state.danger >= 100) {
+      triggerGameOver();
+    }
+  }
+
+  function triggerGameOver() {
+    state.isGameOver = true;
+    state.status = "Game Over - Spotted!";
+    playInvalidSound();
+    if (gameOverScoreEl) gameOverScoreEl.textContent = String(state.score);
+    if (gameOverLevelEl) gameOverLevelEl.textContent = String(state.level);
+    if (gameOverScreenEl) gameOverScreenEl.classList.remove("hidden");
+    updateHUD();
+  }
+
   function updateHUD() {
     if (hudLevelEl) hudLevelEl.textContent = String(state.level);
     if (hudScoreEl) hudScoreEl.textContent = String(state.score);
     if (hudBridgesEl) hudBridgesEl.textContent = `${state.bridgesCompleted} / ${state.bridgesTotal}`;
     if (hudStatusEl) hudStatusEl.textContent = state.status;
+    if (hudDangerEl) hudDangerEl.textContent = `${Math.round(state.danger)}%`;
+    if (dangerFillEl) dangerFillEl.style.width = `${Math.round(state.danger)}%`;
     const current = SPECTRUMS[state.spectrumIndex];
     if (spectrumNameEl) {
       spectrumNameEl.textContent = current.name;
@@ -2985,6 +3026,22 @@
     }));
   }
 
+  if (gameOverRetryBtn) {
+    gameOverRetryBtn.addEventListener("click", () => {
+      state.danger = 0;
+      state.isGameOver = false;
+      if (gameOverScreenEl) gameOverScreenEl.classList.add("hidden");
+      restartGame();
+    });
+  }
+  if (gameOverHomeBtn) {
+    gameOverHomeBtn.addEventListener("click", () => {
+      state.danger = 0;
+      state.isGameOver = false;
+      if (gameOverScreenEl) gameOverScreenEl.classList.add("hidden");
+      goHome();
+    });
+  }
   if (playBtn) {
     playBtn.addEventListener("click", startGame);
     // Camouflage predator eyes hidden among the upper vines
